@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T15:43:10+00:00",
+ "generated": "2026-11-30T19:30:31+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
@@ -22,12 +22,12 @@
   "Northern Ireland": 11,
   "Wales": 22
  },
- "councillors": 18699,
+ "councillors": 18697,
  "partyTotals": {
   "LAB": 4552,
   "CON": 3736,
   "LDM": 3155,
-  "RFM": 2294,
+  "RFM": 2292,
   "IND": 1994,
   "GRN": 1316,
   "LOC": 474,
@@ -37,7 +37,7 @@
   "DUP": 118,
   "ALL": 65,
   "UUP": 50,
-  "VAC": 40,
+  "VAC": 42,
   "RES": 39,
   "SDLP": 35,
   "ASP": 32,
