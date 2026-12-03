@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/> <meta http-equiv="Content-Language" content="en" />
-<meta name="viewport" content="width=device-width, initial-scale=0.7">
-<meta name="description" content="Free: UK councillors 2016-2026, upcoming by-elections, maps, party trackers. Paid: stakeholder communications services.">
-<meta name="keywords" content="council composition uk local email role portfolio stakeholder communications contact download database county district unitary metropolitan london email wards ons gss dataset emails by-elections ">
-
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Live-updated database of all UK councillors and councils: party control, by-elections and council changes. Free, no trackers.">
+<link rel="canonical" href="https://opencouncildata.co.uk/index.php">
+<meta property="og:description" content="Live-updated database of all UK councillors and councils: party control, by-elections and council changes. Free, no trackers.">
+<meta property="og:url" content="https://opencouncildata.co.uk/index.php">
+<meta property="og:image" content="https://opencouncildata.co.uk/newlogo.png">
         <style>
         .ward {
             
@@ -71,7 +71,7 @@ $(document).ready(function() {
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap");
 
 * {
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: "Inter", sans-serif;
@@ -94,7 +94,11 @@ body {
   background-color: var(--white);
   color: var(--dark-grey);
   letter-spacing: -0.4px;
+  font-size: clamp(0.95rem, 0.9rem + 0.4vw, 1.15rem);
 }
+h1 { font-size: clamp(1.4rem, 1.2rem + 1.5vw, 2rem); }
+h2 { font-size: clamp(1.2rem, 1.1rem + 1vw, 1.6rem); }
+
 
 ul {
   list-style: none;
@@ -363,16 +367,6 @@ button {
   .right-container {
     display: none;
   }
-}
-
-#contact {
-    display: inline;
-    position:relative;
-    background: ddd;
-    color: #000;
-    z-index: 3001;
-    padding:10px;
-     border-radius: 15px;
 }
 
 .button-8 {
@@ -708,9 +702,9 @@ button {
 }
 </style>
 
-<div style="max-width:1000px;"><br><br><h2 style="text-align:center; font-size: 27px;">Cambridgeshire Council</h2><h2 style="text-align:center; font-size: 22x;">Composition - 2026 Latest</h2><div><table style="border:none; hover:none;"><tr><td style="vertical-align:top;"><table style="text-align:center; border:0;"><tr><td><span style="padding:12px; border-radius:10px;" class="libdem-main">Lib Dem Majority<br>(Committee)</span></th></tr><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr></table>
-    <div class="page-container" style="text-align:center;">
-    <button id="myPopoverTrigger" popovertarget="myPopover" class="nav-link dropdown-btn" style="font-size:1rem;">
+<div style="max-width:1000px;"><br><br><h2 style="text-align:center; font-size: 27px;">Cambridgeshire Council</h2><h2 style="text-align:center; font-size: 22x;">Composition - 2026 Latest</h2><div><table style="border:none; hover:none;"><tr><td style="vertical-align:top;"><table class="center-block" style="border:0;"><tr><td><span style="display: inline-block;padding: 12px;border-radius: 10px;line-height: 1.4;max-width: 100%;" class="libdem-main">Lib Dem Majority<br>(Committee)</span></td></tr><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr></table>
+    <div class="page-container center-block">
+    <button id="myPopoverTrigger" popovertarget="myPopover" class="popover-btn" style="font-size:1rem;">
     More Council Details
     <i class="bx bx-chevron-down" aria-hidden="true"></i>
     </button>
