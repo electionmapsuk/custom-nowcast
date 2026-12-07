@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-06T15:49:35+00:00",
+ "generated": "2026-12-07T19:55:38+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
  "councilsOnMap": 372,
- "councilsWithSplitDetail": 364,
+ "councilsWithSplitDetail": 365,
  "byGroup": {
   "Scottish unitary authority": 32,
   "Non-metropolitan district": 153,
@@ -22,11 +22,11 @@
   "Northern Ireland": 11,
   "Wales": 22
  },
- "councillors": 18693,
+ "councillors": 18692,
  "partyTotals": {
   "LAB": 4549,
-  "CON": 3734,
-  "LDM": 3156,
+  "CON": 3735,
+  "LDM": 3155,
   "RFM": 2288,
   "IND": 2001,
   "GRN": 1314,
@@ -37,7 +37,7 @@
   "DUP": 118,
   "ALL": 65,
   "UUP": 50,
-  "VAC": 46,
+  "VAC": 47,
   "RES": 39,
   "SDLP": 35,
   "ASP": 32,
@@ -45,7 +45,7 @@
   "CIP": 14,
   "YRP": 11,
   "TUV": 10,
-  "OTH": 10,
+  "OTH": 9,
   "WPB": 7,
   "LIB": 7,
   "SDP": 5
