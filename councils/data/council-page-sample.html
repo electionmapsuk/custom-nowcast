@@ -51,11 +51,16 @@
 <title>Open Council Data UK - Cambridgeshire Council Composition 2026</title><link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="stylesheet" href="ukpol.css?v=4">
 <link rel="stylesheet" href="public.css?v=4">
-<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 
 <style>
-/* style.css */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap");
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 * {
   margin: 0;
@@ -441,14 +446,17 @@ button {
   <div class="container">
     <div class="nav-start">
       <a class="logo" href="/">
-        <img src="newlogo.png" height="80" alt="Open Council Data UK Logo" />
+        <img src="newlogo.webp" height="80" width="190" alt="Open Council Data UK Logo" />
       </a>
       <nav class="menu">
         <ul class="menu-bar">
           <li>
             <button class="nav-link dropdown-btn" data-dropdown="dropdown1" aria-haspopup="true" aria-expanded="false" aria-label="council compositions">
               Councils
-              <i class="bx bx-chevron-down" aria-hidden="true"></i>
+              <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <path d="M6 9l6 6 6-6"/>
+</svg>
             </button>
             <div id="dropdown1" class="dropdown">
               <ul role="menu">
@@ -544,7 +552,10 @@ button {
           <li>
             <button class="nav-link dropdown-btn" data-dropdown="dropdown2" aria-haspopup="true" aria-expanded="false" aria-label="trends and analysis">
               Trends & Analysis
-              <i class="bx bx-chevron-down" aria-hidden="true"></i>
+              <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <path d="M6 9l6 6 6-6"/>
+</svg>
             </button>
             <div id="dropdown2" class="dropdown">
               <ul role="menu">
@@ -582,7 +593,10 @@ button {
 <li>
             <button class="nav-link dropdown-btn" data-dropdown="dropdown3" aria-haspopup="true" aria-expanded="false" aria-label="products and downloads">
               Products & Downloads
-              <i class="bx bx-chevron-down" aria-hidden="true"></i>
+              <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <path d="M6 9l6 6 6-6"/>
+</svg>
             </button>
             <div id="dropdown3" class="dropdown">
               <ul role="menu">
@@ -600,9 +614,13 @@ button {
       </nav>
     </div>
 
-    <button id="hamburger" aria-label="hamburger" aria-haspopup="true" aria-expanded="false">
-        <i class="bx bx-menu" aria-hidden="true"></i>
-      </button>
+        <button id="hamburger" aria-label="hamburger" aria-haspopup="true" aria-expanded="false">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round"
+       aria-hidden="true">
+    <path d="M3 6h18M3 12h18M3 18h18"/>
+  </svg>
+</button>
     </div>
   </div>
 </header>
@@ -693,7 +711,10 @@ button {
     <div class="page-container center-block">
     <button id="myPopoverTrigger" popovertarget="myPopover" class="popover-btn" style="font-size:1rem;">
     More Council Details
-    <i class="bx bx-chevron-down" aria-hidden="true"></i>
+<svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <path d="M6 9l6 6 6-6"/>
+</svg>
     </button>
     <div id="myPopover" class="my-popover" popover style="position:relative; right:0;">
     <p><table style="text-align:center; border:0;"><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr> <tr><td title="All members elect a leader. All members appointed proportionally to policy committees. Disagreements moved to full council meetings.">Committee System</td></tr><tr><td title="All seats elect every 4 years.">All seats elected at once</td></tr><tr><td>E10000003</td></tr><tr><td>New authority elections 2028.<br>To be abolished 2029.</td></tr></table></p></div></div></td><td style="vertical-align:middle;">
@@ -829,16 +850,6 @@ var svg = d3.select("svg"),
 </script>
 
 <center>
-  &nbsp;&nbsp;
-  <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget_Widget_2.js' defer></script>
-  <script type='text/javascript'>
-    window.addEventListener('load', function () {
-      kofiwidget2.init('Support Me on Ko-fi', '#29abe0', 'N4N1LQ8UE');
-      kofiwidget2.draw();
-    });
-  </script>
-  <br><br>
-
   <p xmlns:dct="http://purl.org/dc/terms/" xmlns:vcard="http://www.w3.org/2001/vcard-rdf/3.0#">
     <a class="nav-link" href="mailto:jon@jonlawson.com">Email Me</a>&nbsp;&nbsp;&nbsp;
     <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">
