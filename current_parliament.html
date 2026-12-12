@@ -679,7 +679,16 @@ document.addEventListener('DOMContentLoaded', function(){
     var g=activeGeo(); if(!g) return; var btn=$('dlmap'), label=btn.textContent; btn.textContent='Rendering…'; btn.disabled=true;
     var restore=function(){ btn.textContent=label; btn.disabled=false; };
     try{
-      var hex=(mapType==='hex'), EXPW=(hex?3000:4500), R=EXPW/3000, pad=Math.round(85*R), foot=Math.round((hex?260:330)*R);
+      var hex=(mapType==='hex'), EXPW=(hex?3000:4500), R=EXPW/3000, pad=Math.round(85*R);
+      // key: every party (largest first, Speaker last), wrapped onto as many centred rows as it needs
+      var TT=viewMode==='actual'||viewMode==='margin'?T24:T, font='Inter, Arial, sans-serif';
+      var chips=Object.keys(TT).filter(function(p){ return TT[p]>0 && p!=='SPKR'; }).sort(function(a,b){ return (TT[b]-TT[a])||a.localeCompare(b); }).concat(TT.SPKR?['SPKR']:[]);
+      var F=hex?1:1.5, CH=Math.round(70*R*F), CGAP=Math.round(14*R*F), RGAP=Math.round(16*R*F), KEYFONT='900 '+Math.round(32*R*F)+'px '+font;
+      var chipW=function(cx,p){ return Math.max(Math.round(120*R*F), cx.measureText(p+'  '+TT[p]).width+Math.round(40*R*F)); };
+      var rows=(function(){ var cx=document.createElement('canvas').getContext('2d'); cx.font=KEYFONT; var out=[[]], w=0, maxW=EXPW-pad*2;
+        chips.forEach(function(p){ var cw=chipW(cx,p); if(out[out.length-1].length && w+CGAP+cw>maxW){ out.push([]); w=0; } w+=(out[out.length-1].length?CGAP:0)+cw; out[out.length-1].push(p); }); return out; })();
+      var KEYH=rows.length*CH+(rows.length-1)*RGAP, BELOW=Math.round(70*R*F);   // BELOW: clear space between the key and the logo
+      var foot=Math.round(4*R)+KEYH+BELOW+Math.round(80*R*F)+Math.round(30*R*F)+Math.round(46*R);
       var mk=function(){ return hex?d3.geoIdentity().reflectY(true):d3.geoMercator(); };
       var test=mk().fitWidth(EXPW-pad*2,g), bb=d3.geoPath().projection(test).bounds(g);
       var EXPH=Math.round((EXPW-pad*2)*(bb[1][1]-bb[0][1])/(bb[1][0]-bb[0][0]))+pad*2+foot;
@@ -701,19 +710,18 @@ document.addEventListener('DOMContentLoaded', function(){
           labels.push({t:(ins.name+' ('+feats.length+')').toUpperCase()+' · ×'+(zf<10?zf.toFixed(1):Math.round(zf)), x:cL+U.PADI*IK, y:o.top+10*IK});
           svg+=feats.map(function(f){ var d=pp(f); return d?'<path d="'+d+'" fill="'+fillFor(codeOf(f))+'" stroke="#fff" stroke-width="'+(0.6*IK)+'" stroke-linejoin="round"/>':''; }).join(''); }); }
       svg+='</svg>';
-      var TT=viewMode==='actual'||viewMode==='margin'?T24:T;
-      var chips=Object.keys(TT).filter(function(p){ return TT[p]>0 && p!=='SPKR'; }).sort(function(a,b){ return TT[b]-TT[a]; }).slice(0,9);
       var title={current:'Current Parliament · '+fmtDate(D.asOf), actual:'2024 General Election result', change:'Seats changed since the 2024 election · '+fmtDate(D.asOf), margin:'2024 General Election margins'}[viewMode];
-      var img=new Image(), font='Inter, Arial, sans-serif';
+      var img=new Image();
       img.onload=function(){
         var draw=function(lg){ var cv=document.createElement('canvas'); cv.width=EXPW; cv.height=EXPH; var cx=cv.getContext('2d');
           cx.fillStyle=PANEL; cx.fillRect(0,0,EXPW,EXPH); cx.drawImage(img,0,0);
           cx.fillStyle='#6b7280'; cx.font='800 '+Math.round(INSET_UI.FONT*IK)+'px '+font; cx.textAlign='left'; cx.textBaseline='alphabetic';
           labels.forEach(function(L){ cx.fillText(L.t,L.x,L.y); });
-          var F=withIns?1.5:1, chipY=EXPH-foot+Math.round(4*R), ch=Math.round(70*R*F), gap=Math.round(14*R*F); cx.font='900 '+Math.round(32*R*F)+'px '+font;
-          var ws=chips.map(function(p){ return Math.max(Math.round(120*R*F), cx.measureText(p+'  '+TT[p]).width+Math.round(40*R*F)); }), totW=ws.reduce(function(a,b){ return a+b+gap; },-gap), x=(EXPW-totW)/2;
-          chips.forEach(function(p,i){ var c=pc(p); cx.fillStyle=c; if(cx.roundRect){ cx.beginPath(); cx.roundRect(x,chipY,ws[i],ch,Math.round(12*R)); cx.fill(); } else cx.fillRect(x,chipY,ws[i],ch);
-            cx.fillStyle=textOn(c); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(p+'  '+TT[p], x+ws[i]/2, chipY+ch/2+Math.round(2*R)); x+=ws[i]+gap; });
+          var chipY=EXPH-foot+Math.round(4*R); cx.font=KEYFONT;
+          rows.forEach(function(row){ var ws=row.map(function(p){ return chipW(cx,p); }), totW=ws.reduce(function(a,b){ return a+b+CGAP; },-CGAP), x=(EXPW-totW)/2;
+            row.forEach(function(p,i){ var c=pc(p); cx.fillStyle=c; if(cx.roundRect){ cx.beginPath(); cx.roundRect(x,chipY,ws[i],CH,Math.round(12*R)); cx.fill(); } else cx.fillRect(x,chipY,ws[i],CH);
+              cx.fillStyle=textOn(c); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(p+'  '+TT[p], x+ws[i]/2, chipY+CH/2+Math.round(2*R)); x+=ws[i]+CGAP; });
+            chipY+=CH+RGAP; });
           cx.textBaseline='alphabetic';
           var rowY=EXPH-Math.round(46*R);
           if(lg){ var lh=Math.round(80*R*F), lw=Math.round(lg.width*(lh/lg.height)); cx.drawImage(lg,Math.round((EXPW-lw)/2),rowY-Math.round(30*R*F)-lh,lw,lh); }
