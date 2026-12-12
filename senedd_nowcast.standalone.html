@@ -1849,6 +1849,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // for a firm with no track record and it scores 50 with a grey circle.
   var SAMPLE_DATA = false;
   var POLLS = [
+    { pollster:'Beaufort Research', start:'2026-11-09', end:'2026-11-29', weight:null, PLC:32, RFM:29, LAB:14, CON:12, GRN:6, LDM:4 },
     { pollster:'Beaufort Research', start:'2026-09-21', end:'2026-10-11', weight:null, PLC:33, RFM:30, LAB:15, CON:11, GRN:6, LDM:4 },
     { pollster:'More in Common', start:'2026-09-24', end:'2026-09-30', weight:66, PLC:32, RFM:27, LAB:18, CON:12, GRN:6, LDM:5 },
     { pollster:'YouGov',    start:'2026-09-07', weight:72, PLC:32, RFM:27, LAB:13, CON:11, GRN:7, LDM:5 },
@@ -2025,7 +2026,11 @@ document.addEventListener('DOMContentLoaded', function(){
     return out;
   }
   function renderSummary(){
-    var map = {}; cachedPolls.forEach(function(p){ map[p.pollster] = p; });
+    // each pollster's NEWEST poll by date, not the last one in POLLS order
+    var map = {}; cachedPolls.forEach(function(p){
+      var q = map[p.pollster];
+      if (!q || (p.startDate||p.date) > (q.startDate||q.date)) map[p.pollster] = p;
+    });
     var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 120);
     var latest = Object.keys(map).map(function(k){ return map[k]; })
       .filter(function(p){ return (p.startDate||p.date) >= cutoff; })
