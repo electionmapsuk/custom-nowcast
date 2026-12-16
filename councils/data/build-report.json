@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T02:29:42+00:00",
+ "generated": "2026-12-16T17:25:56+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
@@ -22,23 +22,23 @@
   "Northern Ireland": 11,
   "Wales": 22
  },
- "councillors": 18698,
+ "councillors": 18696,
  "partyTotals": {
-  "LAB": 4550,
+  "LAB": 4551,
   "CON": 3735,
   "LDM": 3159,
   "RFM": 2286,
-  "IND": 2007,
-  "GRN": 1314,
-  "LOC": 474,
-  "SNP": 407,
+  "IND": 2006,
+  "GRN": 1315,
+  "LOC": 472,
+  "SNP": 406,
   "PLC": 202,
   "SF": 144,
   "DUP": 118,
   "ALL": 65,
   "UUP": 50,
-  "VAC": 41,
-  "RES": 39,
+  "VAC": 43,
+  "RES": 38,
   "SDLP": 35,
   "ASP": 32,
   "NIP": 18,
@@ -48,7 +48,7 @@
   "OTH": 9,
   "WPB": 7,
   "LIB": 7,
-  "SDP": 5
+  "SDP": 6
  },
  "controlTotals": {
   "LAB": 119,
@@ -182,7 +182,7 @@
  "othNotSplit": [],
  "othBucket": {
   "Aspire": 32,
-  "Restore Britain": 30,
+  "Restore Britain": 29,
   "The People's Independent Party": 25,
   "Broxtowe Alliance": 20,
   "Residents for Uttlesford": 19,
@@ -222,16 +222,15 @@
   "Rother Association of Independent Councillors": 6,
   "South Devon Alliance": 6,
   "Upminster and Cranham Residents Association": 6,
+  "Social Democratic Party": 6,
   "Independent Oxford Alliance": 5,
   "Thames Ditton / Weston Green Residents' Association": 5,
   "The Molesey Residents Association": 5,
   "Local Alliance": 5,
   "The Maldon District Independent Group": 5,
   "Runnymede Independent Residents' Group": 5,
-  "Social Democratic Party": 5,
   "Horwich & Blackrod First Independents": 5,
   "Lydiate and Maghull Community Independent": 5,
-  "Nottingham People\u2019s Alliance": 5,
   "The Party for Poole People Ltd.": 5,
   "Henley Residents Group": 4,
   "Residents Associations of Epsom and Ewell": 4,
@@ -240,7 +239,8 @@
   "Rochford District Residents": 4,
   "Hornchurch Residents Association": 4,
   "Residents of Wilmslow": 4,
-  "Thornaby Independent Association": 4
+  "Thornaby Independent Association": 4,
+  "the Borough first": 4
  },
  "localists": [
   {
@@ -532,15 +532,6 @@
    "ownColourCandidate": false
   },
   {
-   "name": "Nottingham People\u2019s Alliance",
-   "councillors": 5,
-   "council": "Nottingham",
-   "seats": 5,
-   "of": 55,
-   "share": 0.091,
-   "ownColourCandidate": false
-  },
-  {
    "name": "The Maldon District Independent Group",
    "councillors": 5,
    "council": "Maldon",
@@ -722,6 +713,15 @@
   },
   {
    "name": "Nottingham Independents",
+   "councillors": 3,
+   "council": "Nottingham",
+   "seats": 3,
+   "of": 55,
+   "share": 0.055,
+   "ownColourCandidate": false
+  },
+  {
+   "name": "Nottingham People\u2019s Alliance",
    "councillors": 3,
    "council": "Nottingham",
    "seats": 3,
