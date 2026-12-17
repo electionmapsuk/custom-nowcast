@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T17:25:56+00:00",
+ "generated": "2026-12-17T13:27:22+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
@@ -27,10 +27,10 @@
   "LAB": 4551,
   "CON": 3735,
   "LDM": 3159,
-  "RFM": 2286,
-  "IND": 2006,
-  "GRN": 1315,
-  "LOC": 472,
+  "RFM": 2285,
+  "IND": 2007,
+  "GRN": 1316,
+  "LOC": 471,
   "SNP": 406,
   "PLC": 202,
   "SF": 144,
@@ -721,15 +721,6 @@
    "ownColourCandidate": false
   },
   {
-   "name": "Nottingham People\u2019s Alliance",
-   "councillors": 3,
-   "council": "Nottingham",
-   "seats": 3,
-   "of": 55,
-   "share": 0.055,
-   "ownColourCandidate": false
-  },
-  {
    "name": "Portishead Independents",
    "councillors": 3,
    "council": "North Somerset",
@@ -880,6 +871,15 @@
    "seats": 2,
    "of": 72,
    "share": 0.028,
+   "ownColourCandidate": false
+  },
+  {
+   "name": "Nottingham People\u2019s Alliance",
+   "councillors": 2,
+   "council": "Nottingham",
+   "seats": 2,
+   "of": 55,
+   "share": 0.036,
    "ownColourCandidate": false
   },
   {
