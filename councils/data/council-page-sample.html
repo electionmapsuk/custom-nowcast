@@ -7,8 +7,8 @@
 <meta property="og:description" content="Live-updated database of all UK councillors and councils: party control, by-elections and council changes. Free, no trackers.">
 <meta property="og:image" content="https://opencouncildata.co.uk/newlogo.png">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="stylesheet" href="public.css?v=5">
-<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="public.css?v=10">
+<link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
         <style>
         .ward {
             
@@ -49,7 +49,7 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<title>Open Council Data UK - Cambridgeshire Council Composition 2026</title><body translate="no" onload="runAnimations()">
+<title>Open Council Data UK - Cambridgeshire Council Composition 2026</title><link rel="canonical" href="https://opencouncildata.co.uk/council.php?c=2&y=0"><meta property="og:url" content="https://opencouncildata.co.uk/council.php?c=2&y=0"></head><body translate="no" onload="runAnimations()">
   <header id="nav-menu" aria-label="navigation bar">
   <div class="container">
     <div class="nav-start">
@@ -315,7 +315,7 @@
 }
 </style>
 
-<div style="max-width:1000px;"><br><br><h2 style="text-align:center; font-size: 27px;">Cambridgeshire Council</h2><h2 style="text-align:center; font-size: 22x;">Composition - 2026 Latest</h2><div class="table-scroll"><table style="border:none; hover:none;"><tr><td style="vertical-align:top;"><table class="center-block" style="border:0;"><tr><td><span style="display: inline-block;padding: 12px;border-radius: 10px;line-height: 1.4;max-width: 100%;" class="libdem-main">Lib Dem Majority<br>(Committee)</span></td></tr><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr></table>
+<div class="page-wrap"><br><br><h2 style="text-align:center; font-size: 27px;">Cambridgeshire Council</h2><h2 style="text-align:center; font-size: 22x;">Composition - 2026 Latest</h2><div class="table-scroll"><table style="border:none; hover:none;"><tr><td style="vertical-align:top;"><table class="center-block" style="border:0;"><tr><td><span style="display: inline-block;padding: 12px;border-radius: 10px;line-height: 1.4;max-width: 100%;" class="libdem-main">Lib Dem Majority<br>(Committee)</span></td></tr><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr></table>
     <div class="page-container center-block">
     <button id="myPopoverTrigger" popovertarget="myPopover" class="popover-btn" style="font-size:1rem;">
     More Council Details
@@ -482,21 +482,83 @@ document.querySelectorAll('[href]').forEach(a => {
 </script>
 
 <script>
-const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
+(function () {
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
+  const yieldToMain = () =>
+    globalThis.scheduler?.yield?.() ?? new Promise(r => setTimeout(r, 0));
 
-const comparer = (idx, asc) => (a, b) => ((v1, v2) =>
-    v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)
-    )(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
+  let renderToken = 0;
 
-if (!document.querySelector('table.nosort')) {
-  document.querySelectorAll('th').forEach(th => th.addEventListener('click', (() => {
+  function progressiveSort(tbody, idx, asc) {
+    const rows = Array.from(tbody.rows);
+    if (!rows.length) return;
+
+    const items = rows.map(tr => {
+      const cell = tr.cells[idx];
+      const text = cell ? (cell.textContent || '').trim() : '';
+      const num = text !== '' && !isNaN(text) ? Number(text) : NaN;
+      return { tr, text, num };
+    });
+
+    items.sort((a, b) => {
+      const an = !isNaN(a.num), bn = !isNaN(b.num);
+      if (an && bn) return asc ? a.num - b.num : b.num - a.num;
+      const c = collator.compare(a.text, b.text);
+      return asc ? c : -c;
+    });
+
+    const sorted = items.map(i => i.tr);
+    const rowH = sorted[0].getBoundingClientRect().height || 32;
+    const firstCount = Math.min(
+      sorted.length,
+      Math.ceil((window.innerHeight + 200) / Math.max(rowH, 1))
+    );
+
+    const token = ++renderToken;
+    const rest = sorted.slice(firstCount);
+
+    const firstFrag = document.createDocumentFragment();
+    for (let i = 0; i < firstCount; i++) firstFrag.appendChild(sorted[i]);
+    tbody.replaceChildren(firstFrag);
+
+    if (!rest.length) return;
+
+    let i = 0;
+    const pump = () => {
+      if (token !== renderToken) return;
+      const t0 = performance.now();
+      const frag = document.createDocumentFragment();
+      while (i < rest.length && performance.now() - t0 < 8) {
+        frag.appendChild(rest[i++]);
+      }
+      if (frag.childNodes.length) tbody.appendChild(frag);
+      if (i < rest.length) yieldToMain().then(pump);
+    };
+    requestAnimationFrame(() => setTimeout(pump, 0));
+  }
+
+  // ---- this is the loop that was missing ----
+  document.querySelectorAll('table th').forEach(th => {
     const table = th.closest('table');
-    const tbody = table.querySelector('tbody');
-    Array.from(tbody.querySelectorAll('tr'))
-      .sort(comparer(Array.from(th.parentNode.children).indexOf(th), this.asc = !this.asc))
-      .forEach(tr => tbody.appendChild(tr));
-  })));
-}
+    if (!table || table.classList.contains('nosort')) return;
+
+    th.addEventListener('click', () => {
+      const tbody = table.tBodies[0];
+      if (!tbody) return;
+
+      const idx = th.cellIndex;
+      const state = table._sort ??= { idx: -1, asc: false };
+      const asc = state.idx === idx ? !state.asc : true;
+      state.idx = idx;
+      state.asc = asc;
+
+      table.querySelectorAll('thead th').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+
+      progressiveSort(tbody, idx, asc);
+    });
+  });
+})();
 </script>
 
 <script id="rendered-js">
