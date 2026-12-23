@@ -191,6 +191,9 @@
                 <li role="menuitem">
                   <a class="dropdown-link" href="changesC.php?y=2026">By-election Archive 2021-26</a>
                 </li>
+                <li role="menuitem">
+                  <a class="dropdown-link" href="productsAndDownloads.php">Free CSV Downloads</a>
+                </li>
               </ul>
             </div>
           </li>
@@ -198,26 +201,7 @@
           <li><a class="nav-link" href="elections.php">2027 Elections</a></li>
           <li><a class="nav-link" href="news.php">News</a></li>
           <li><a class="nav-link" href="maps.php">Maps</a></li>
-<li>
-            <button class="nav-link dropdown-btn" data-dropdown="dropdown3" aria-haspopup="true" aria-expanded="false" aria-label="products and downloads">
-              Products & Downloads
-              <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
-     stroke="currentColor" stroke-width="2" aria-hidden="true">
-  <path d="M6 9l6 6 6-6"/>
-</svg>
-            </button>
-            <div id="dropdown3" class="dropdown">
-              <ul role="menu">
-                <li role="menuitem">
-                  <a class="dropdown-link" href="datasets.php">Paid Dataset Services</a>
-                </li>
-                <li role="menuitem">
-                  <a class="dropdown-link" href="productsAndDownloads.php">Free CSV Downloads</a>
-                </li>
-              </ul>
-            </div>
-          </li>
-          
+          <li><a class="nav-link" href="datasets.php">Paid Datasets</a></li>
         </ul>
       </nav>
     </div>
@@ -324,7 +308,7 @@
   <path d="M6 9l6 6 6-6"/>
 </svg>
     </button>
-    <div id="myPopover" class="my-popover" popover style="position:relative; right:0;">
+    <div id="myPopover" class="my-popover page-wrap" popover style="position:relative; right:0;">
     <p><table style="text-align:center; border:0;"><tr><td>Total Seats: 61</td></tr><tr><td>Majority Required: 31</td></tr><tr><td>East of England Region</td></tr><tr><td><a href="combinedAuthorities2.php?cacode=CPCA&y=0">Cambridgeshire and Peterborough Combined Authority</a></td></tr><tr><td><a href="councils.php?model=C&y=0">County</a></td></tr> <tr><td title="All members elect a leader. All members appointed proportionally to policy committees. Disagreements moved to full council meetings.">Committee System</td></tr><tr><td title="All seats elect every 4 years.">All seats elected at once</td></tr><tr><td>E10000003</td></tr><tr><td>New authority elections 2028.<br>To be abolished 2029.</td></tr></table></p></div></div></td><td style="vertical-align:middle;">
 <form style="text-align:center; width:90%;">
     <select name="yearSelect" onchange="this.options[this.selectedIndex].value && (window.location = this.options[this.selectedIndex].value);">
@@ -484,6 +468,33 @@ document.querySelectorAll('[href]').forEach(a => {
 <script>
 (function () {
   const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
+  const months = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+  };
+
+  function parseDate(text) {
+    const match = text.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2})$/);
+    if (!match) return NaN;
+
+    const day = Number(match[1]);
+    const month = months[match[2].toLowerCase()];
+    const year = 2000 + Number(match[3]);
+
+    if (month === undefined) return NaN;
+
+    const date = new Date(Date.UTC(year, month, day));
+
+    // Reject invalid dates such as 31 Feb 26.
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month ||
+      date.getUTCDate() !== day
+    ) return NaN;
+
+    return date.getTime();
+  }
+
   const yieldToMain = () =>
     globalThis.scheduler?.yield?.() ?? new Promise(r => setTimeout(r, 0));
 
@@ -497,12 +508,17 @@ document.querySelectorAll('[href]').forEach(a => {
       const cell = tr.cells[idx];
       const text = cell ? (cell.textContent || '').trim() : '';
       const num = text !== '' && !isNaN(text) ? Number(text) : NaN;
-      return { tr, text, num };
+      const date = parseDate(text);
+      return { tr, text, num, date };
     });
 
     items.sort((a, b) => {
+      const ad = !isNaN(a.date), bd = !isNaN(b.date);
+      if (ad && bd) return asc ? a.date - b.date : b.date - a.date;
+
       const an = !isNaN(a.num), bn = !isNaN(b.num);
       if (an && bn) return asc ? a.num - b.num : b.num - a.num;
+
       const c = collator.compare(a.text, b.text);
       return asc ? c : -c;
     });
@@ -537,7 +553,6 @@ document.querySelectorAll('[href]').forEach(a => {
     requestAnimationFrame(() => setTimeout(pump, 0));
   }
 
-  // ---- this is the loop that was missing ----
   document.querySelectorAll('table th').forEach(th => {
     const table = th.closest('table');
     if (!table || table.classList.contains('nosort')) return;
