@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T14:01:45+00:00",
+ "generated": "2026-12-24T14:05:11+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
@@ -27,10 +27,10 @@
   "LAB": 4550,
   "CON": 3735,
   "LDM": 3156,
-  "RFM": 2283,
-  "IND": 2011,
-  "GRN": 1316,
-  "LOC": 471,
+  "RFM": 2282,
+  "IND": 2012,
+  "GRN": 1317,
+  "LOC": 470,
   "SNP": 406,
   "PLC": 202,
   "SF": 144,
@@ -175,10 +175,7 @@
   ]
  },
  "othSplitFromCsv": [],
- "gssReassigned": [
-  "Barnsley: E08000016 -> E08000038",
-  "Sheffield: E08000019 -> E08000039"
- ],
+ "gssReassigned": [],
  "othNotSplit": [],
  "othBucket": {
   "Aspire": 32,
@@ -874,15 +871,6 @@
    "ownColourCandidate": false
   },
   {
-   "name": "Nottingham People\u2019s Alliance",
-   "councillors": 2,
-   "council": "Nottingham",
-   "seats": 2,
-   "of": 55,
-   "share": 0.036,
-   "ownColourCandidate": false
-  },
-  {
    "name": "Old Windsor Residents Association",
    "councillors": 2,
    "council": "Windsor and Maidenhead",
@@ -1096,6 +1084,15 @@
    "seats": 1,
    "of": 85,
    "share": 0.012,
+   "ownColourCandidate": false
+  },
+  {
+   "name": "Nottingham People\u2019s Alliance",
+   "councillors": 1,
+   "council": "Nottingham",
+   "seats": 1,
+   "of": 55,
+   "share": 0.018,
    "ownColourCandidate": false
   },
   {
