@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T14:05:11+00:00",
+ "generated": "2026-12-25T14:01:59+00:00",
  "year": 2026,
  "csvRows": 19273,
  "councilsParsed": 384,
@@ -24,11 +24,11 @@
  },
  "councillors": 18694,
  "partyTotals": {
-  "LAB": 4550,
+  "LAB": 4549,
   "CON": 3735,
   "LDM": 3156,
   "RFM": 2282,
-  "IND": 2012,
+  "IND": 2013,
   "GRN": 1317,
   "LOC": 470,
   "SNP": 406,
