@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Council By-Election Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/slim-select/2.8.2/slimselect.min.css" rel="stylesheet"></link>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/slim-select/2.8.2/slimselect.min.js"></script>
+    <style>
+        /* ===== Nowcast design tokens ===== */
+        :root{
+            --bg:#E2E4E4; --panel:#fbf7f4; --ink:#15171a; --muted:#6b7280; --faint:#9ca3af;
+            --line:#e3e3df; --line2:#eeeeea; --accent:#004d4d; --purple:#7c3aed; --radius:10px;
+        }
+        *{ box-sizing:border-box; }
+
+        /* General Layout */
+        .by-election-page-container { font-family: 'Inter', system-ui, sans-serif; max-width: 1120px; margin: 2rem auto; padding: 0 1rem; color: var(--ink); -webkit-font-smoothing:antialiased; }
+        .section-heading-container { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; text-align: center; margin-top: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+        .section-heading { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; color: var(--accent); margin: 0; }
+        #loading-message, #error-message { text-align: center; padding: 2rem; font-size: 1.05rem; color: var(--muted); }
+        #error-message { color: #e4003b; font-weight: 700; }
+
+        /* Top Navigation Controls */
+        .box-title { font-family: 'Inter', system-ui, sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; margin: 0 0 0.55rem 0.1rem; text-align: left; }
+        .top-nav-wrapper { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 2.5rem; }
+        .period-tabs-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; background: transparent; border: none; padding: 0; }
+        .period-main-row { display: flex; gap: 0.5rem; }
+        .period-main-row > button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; }
+        .period-tab { flex: 0 0 auto; min-width: 128px; box-sizing: border-box; text-align: center; font-family: inherit; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background-color: #fff; color: var(--muted); cursor: pointer; transition: all 0.18s ease-in-out; white-space: nowrap; }
+        .period-tab:hover { border-color: var(--accent); color: var(--accent); }
+        .period-tab.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+        .period-current { border-color: var(--accent); color: var(--accent); }
+
+        .old-year { display: none; }
+        .old-year.show { display: block; }
+
+        .toggle-old-years-btn { text-align: center; font-family: inherit; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.6rem; border-radius: 8px; background-color: #fff; color: var(--muted); border: 1px solid var(--faint); cursor: pointer; transition: all 0.18s ease-in-out; }
+        .toggle-old-years-btn:hover { border-color: var(--muted); color: var(--ink); }
+        .toggle-old-years-btn.active { background-color: var(--muted); color: #fff; border-color: var(--muted); }
+
+        /* Standalone Upcoming Button (Nowcast purple) */
+        .upcoming-btn { text-align: center; font-family: inherit; font-size: 0.78rem; font-weight: 800; padding: 0.5rem 0.9rem; border-radius: 8px; background-color: #fff; color: var(--purple); border: 1px solid var(--purple); cursor: pointer; transition: all 0.18s ease-in-out; }
+        .upcoming-btn:hover { background-color: #f5f0ff; }
+        .upcoming-btn.active { background-color: var(--purple); color: #fff; border-color: var(--purple); }
+
+        /* --- HORIZONTAL SUMMARY CARDS --- */
+        .agg-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem 1.35rem; margin: 0 0 2.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+        .agg-panel { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+        .agg-panel.filtered { border-color: #a78bfa; box-shadow: 0 0 0 3px #f5f1ff; }
+        .agg-filter-banner { display: none; background: #f5f1ff; border: 1px solid #ddd0ff; color: #5b21b6; font-weight: 600; font-size: 0.85rem; padding: 10px 14px; border-radius: 12px; margin: 0 0 0.9rem; text-align: left; }
+        .agg-panel.filtered .agg-filter-banner { display: block; }
+        .agg-filter-banner .agg-pill { display: inline-block; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; background: #7c3aed; color: #fff; padding: 2px 7px; border-radius: 5px; margin-right: 0.45rem; vertical-align: 1px; }
+        .agg-empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 0.4rem 0; }
+        .agg-panel-head { font-family: 'Inter', system-ui, sans-serif; font-size: 0.95rem; text-transform: none; letter-spacing: 0.01em; color: var(--muted); font-weight: 800; margin: 0 0 0.85rem; text-align: left; }
+        .party-summary-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin-bottom: 0; }
+        .party-summary-card { color: white; padding: 0.5rem 0.8rem; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.08); transition: transform 0.18s ease-in-out, box-shadow 0.18s ease-in-out; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 0; flex: 1 1 350px; max-width: calc(50% - 0.45rem); box-sizing: border-box; }
+        .party-summary-card.snp-bg { color: #15171a !important; }
+        .party-summary-card.snp-bg .change-pill { background-color: rgba(0,0,0,0.15) !important; color: #15171a !important; }
+        .party-summary-card.snp-bg .stat-block { border-left-color: rgba(0,0,0,0.2) !important; }
+        .party-summary-card:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,0.12); }
+        .party-name-container { flex: 0 0 26%; width: 26%; display: flex; align-items: center; justify-content: center; padding-right: 0.3rem; box-sizing: border-box; }
+        .stat-block { flex: 0 0 37%; width: 37%; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; border-left: 1px solid rgba(255,255,255,0.4); padding-left: 0.4rem; padding-right: 0.2rem; box-sizing: border-box; }
+        .party-name-container .party-abbr { font-weight: 900; font-size: 1.8rem; text-transform: uppercase; margin: 0; letter-spacing: -0.02em; line-height: 1; }
+        .stat-main-number { font-size: 1.8rem; font-weight: 900; line-height: 0.85; letter-spacing: -0.02em; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+        .stat-sub-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; height: 1.6rem; }
+        .stat-label { font-size: 0.56rem; font-weight: 900; text-transform: uppercase; margin: 0; line-height: 1; letter-spacing: 0.05em; white-space: nowrap; }
+        .change-pill { padding: 0.13rem 0.32rem; border-radius: 5px; font-size: 0.58rem; font-weight: 800; background-color: rgba(0,0,0,0.22); display: inline-flex; align-items: center; justify-content: center; line-height: 1; margin: 0; box-sizing: border-box; text-align: center; white-space: nowrap; min-width: 38px; font-variant-numeric: tabular-nums; }
+
+        /* Search + Filter Toolbar */
+        .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+        .search-wrap { position: relative; flex: 1 1 220px; min-width: 0; display: flex; align-items: center; }
+        .search-wrap svg { position: absolute; left: 0.72rem; width: 15px; height: 15px; color: var(--faint); pointer-events: none; }
+        #search-input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.85rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.8rem 0.55rem 2rem; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+        #search-input::placeholder { color: var(--faint); }
+        #search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,77,77,0.12); }
+        .filter-toggle-btn { flex: 0 0 auto; width: auto; padding: 0.55rem 0.95rem; font-size: 0.82rem; font-family: inherit; font-weight: 700; color: var(--accent); background-color: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+        .filter-toggle-btn:hover { border-color: var(--accent); }
+        .filter-toggle-btn.filters-open { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+        .filter-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: flex-end; background-color: transparent; border: 1px solid transparent; border-radius: var(--radius); overflow: hidden; max-height: 0; margin-top: 0; padding: 0 1.15rem; transition: max-height 0.4s ease, padding 0.4s ease, margin-top 0.4s ease; }
+        .filter-section.filters-open { max-height: 1200px; margin-top: 0.75rem; padding-top: 1.1rem; padding-bottom: 1.1rem; border-color: var(--line); background-color: #fff; }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
+        .filter-group .ss-main .ss-single-selected, .filter-group .ss-main .ss-multi-selected { background-color: white; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.8rem; box-shadow: none; min-height: 2.5rem; display: flex; align-items: center; }
+
+        /* Results Layout */
+        .upcoming-display-area { display: block; }
+        .results-display-area { display: block; }
+        .rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; margin-bottom: 0.6rem; }
+        .rc-week-divider { display: flex; align-items: center; gap: 12px; margin: 3rem 0 0.95rem; }
+        .rc-week-divider:first-child { margin-top: 0.2rem; }
+        .rc-week-divider::before, .rc-week-divider::after { content: ''; flex: 1; height: 1px; background: #b4b7b7; }
+        .rc-week-divider span { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); white-space: nowrap; }
+        @media (max-width: 820px) { .rc-grid { grid-template-columns: 1fr; } }
+
+        /* Detailed Result Card */
+        .detailed-result-card { background-color: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.05); overflow: hidden; transition: box-shadow 0.18s ease; }
+        .detailed-result-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+        .rc-topbar { height: 7px; width: 100%; }
+        .rc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 0.85rem 1.1rem 0.55rem; flex-wrap: nowrap; }
+        .rc-title { flex: 1 1 auto; min-width: 0; font-size: 1.12rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; }
+        .rc-council { display: block; font-weight: 600; color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
+        .rc-badges { flex: 0 0 auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .rc-badge { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
+        .rc-badge-date { background: var(--line2); color: var(--accent); }
+        .rc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; padding: 0 1.1rem 0.7rem; font-size: 0.75rem; line-height: 1.3; color: var(--muted); border-bottom: 1px solid var(--line2); font-variant-numeric: tabular-nums; }
+        .rc-meta b { color: #4b5563; font-weight: 700; }
+        .rc-meta .rc-def b { color: inherit; font-weight: 800; }
+        .rc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; padding: 0.5rem 1.1rem 0.75rem; font-size: 0.75rem; line-height: 1.3; color: var(--muted); border-top: 1px solid var(--line2); font-variant-numeric: tabular-nums; }
+        .rc-foot b { color: #4b5563; font-weight: 700; }
+        .rc-dot { opacity: 0.4; }
+        .rc-sub { padding: 0.35rem 1.1rem 0; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--faint); }
+        .rc-bars { padding: 0.4rem 1.1rem 0.45rem; display: flex; flex-direction: column; gap: 4px; }
+        .rc-bars-up { gap: 3px; padding-top: 0.2rem; }
+        .rc-row { display: grid; grid-template-columns: 42px 1fr 52px 48px; align-items: center; gap: 8px; }
+        .rc-row-up { grid-template-columns: 42px 1fr 52px; }
+        .rc-row-up .rc-bar-main { height: 22px; border-radius: 5px; }
+        .rc-ab { height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 800; border-radius: 5px; }
+        .rc-bar { position: relative; cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+        .rc-bar-main { position: relative; height: 15px; background: var(--line2); border-radius: 5px 5px 2px 2px; overflow: hidden; }
+        .rc-bar-main i { position: absolute; left: 0; top: 0; height: 100%; border-radius: inherit; transition: width 0.25s ease; }
+        .rc-bar-prev { position: relative; height: 6px; background: var(--line2); border-radius: 2px 2px 5px 5px; overflow: hidden; margin-top: 1px; }
+        .rc-bar-prev i { position: absolute; left: 0; top: 0; height: 100%; border-radius: inherit; opacity: 0.72; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.62) 0, rgba(255,255,255,0.62) 3px, rgba(255,255,255,0) 3px, rgba(255,255,255,0) 6.5px); }
+        .rc-bar:hover .rc-bar-main i { filter: brightness(1.08); }
+        .results-controls-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem 1.2rem; margin-bottom: 1.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+        .rc-legend { text-align: center; font-size: 0.68rem; color: var(--faint); font-weight: 600; margin: 0 0 0.9rem; }
+        .rc-legend .sw { display:inline-block; width:24px; height:10px; border-radius:2px; vertical-align:-1px; margin:0 5px; }
+        .rc-legend .sw-solid { background-color: var(--muted); }
+        .rc-legend .sw-striped { background-color: var(--muted); background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.62) 0, rgba(255,255,255,0.62) 3px, rgba(255,255,255,0) 3px, rgba(255,255,255,0) 6.5px); }
+        .rc-pct { text-align: right; font-weight: 800; font-size: 0.8rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .rc-chg { text-align: center; font-weight: 800; font-size: 0.74rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .rc-chg.up { color: #16a34a; } .rc-chg.down { color: #dc2626; }
+        .rc-chg.new { color: #16a34a; font-size: 0.64rem; letter-spacing: 0.04em; }
+        .rc-cands { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.1rem 1.1rem 0.7rem; }
+        .rc-cands-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .rc-cands-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; color: var(--faint); margin-right: 0.2rem; }
+
+
+        /* Ward profile panel */
+        .rc-more { margin-left: auto; font: inherit; font-weight: 800; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; white-space: nowrap; }
+        .rc-more:hover, .rc-more:focus-visible { text-decoration: underline; }
+        .rc-foot-up { justify-content: flex-end; }
+        .rc-title[data-wp] { cursor: pointer; }
+        .rc-title[data-wp]:hover { color: var(--accent); }
+        .wp-dialog { width: min(980px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: auto; overscroll-behavior: contain; }
+        .wp-dialog::backdrop { background: rgba(21,23,26,0.5); }
+        .wp-head { position: sticky; top: 0; z-index: 1200; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 1rem 1.25rem 0.8rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+        .wp-head h2 { margin: 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+        .wp-head p { margin: 2px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+        .wp-close { flex: 0 0 auto; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: 700 1.2rem/1 'Inter', sans-serif; cursor: pointer; }
+        .wp-close:hover { background: var(--line2); }
+        .wp-body { padding: 1.1rem 1.25rem 1.25rem; }
+        .wp-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.5rem; }
+        .wp-body h3 { margin: 0 0 0.15rem; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+        .wp-sub { margin: 0 0 0.7rem; font-size: 0.76rem; line-height: 1.45; color: var(--muted); }
+        .wp-map { position: relative; aspect-ratio: 460 / 350; border: 1px solid var(--line); border-radius: var(--radius); background: #eceeee; overflow: hidden; }
+        .wp-map > svg:first-child { display: block; width: 100%; height: 100%; }
+        .wp-w { stroke: #fff; stroke-width: 1.2px; fill-opacity: 0.55; cursor: pointer; transition: fill-opacity 0.15s; }
+        .wp-w:hover { fill-opacity: 1; }
+        .wp-inset { position: absolute; right: 8px; bottom: 8px; width: 52px; height: 97px; padding: 5px; box-sizing: border-box; border-radius: 6px; background: rgba(255,255,255,0.93); border: 1px solid var(--line); pointer-events: none; }
+        .wp-inset path { fill: #b4b7b7; } .wp-inset circle { fill: var(--purple); stroke: #fff; stroke-width: 14px; }
+        .wp-cllrs { margin-top: 0.8rem; font-size: 0.8rem; font-weight: 600; }
+        .wp-cllrs h4 { margin: 0 0 0.35rem; font-size: 0.8rem; font-weight: 800; color: var(--accent); }
+        .wp-cllrs div { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .wp-cllrs .rc-ab { width: 42px; flex: 0 0 auto; } .wp-cllrs em { margin-left: auto; font-style: normal; font-weight: 600; color: var(--muted); }
+        .wp-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0.7rem 0 0; font-size: 0.8rem; font-weight: 800; }
+        .wp-links a { color: var(--accent); text-underline-offset: 3px; } .wp-links a[hidden] { display: none; }
+        .wp-bars { display: grid; gap: 5px; }
+        .wp-row { display: grid; grid-template-columns: 42px 1fr 44px 52px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+        .wp-row.wp-hd { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-align: right; }
+        .wp-row.wp-hd span:first-child { grid-column: 1 / 3; text-align: left; }
+        .wp-bar { height: 20px; background: var(--line2); border-radius: 5px; overflow: hidden; }
+        .wp-bar i { display: block; height: 100%; border-radius: inherit; }
+        .wp-row b { text-align: right; font-size: 0.86rem; font-weight: 800; }
+        .wp-row em { text-align: right; font-style: normal; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+        .wp-lead { margin: 0.75rem 0 0; font-size: 0.8rem; line-height: 1.5; color: #4b5563; }
+        .wp-demo { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+        .wp-groups { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.15rem 1.75rem; }
+        .wp-groups h4 { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 800; color: var(--accent); }
+        .wp-d { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 0.5rem; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+        .wp-d b { font-weight: 800; }
+        .wp-d div { grid-column: 1 / 3; position: relative; height: 7px; background: var(--line2); border-radius: 4px; }
+        .wp-d i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+        .wp-d u { position: absolute; top: -2px; width: 2px; height: 11px; margin-left: -1px; background: var(--ink); }
+        .wp-note { margin: 1.1rem 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+        .wp-msg { padding: 1.5rem 0; text-align: center; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+        @media (max-width: 720px) { .wp-top { grid-template-columns: minmax(0,1fr); gap: 1.2rem; } .wp-groups { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem 1.2rem; } .wp-head, .wp-body { padding-left: 1rem; padding-right: 1rem; } }
+        @media (max-width: 420px) { .wp-groups { grid-template-columns: minmax(0,1fr); } }
+        @media (prefers-reduced-motion: no-preference) { .wp-dialog[open] { animation: wpIn 0.16s ease-out; } @keyframes wpIn { from { opacity: 0; transform: translateY(8px); } } }
+
+        /* Info Box Style */
+        .info-box { background-color: var(--line2); border-radius: 6px; padding: 0.2rem 0.3rem; text-align: center; font-size: 0.72rem; line-height: 1.2; color: var(--muted); margin: 0 auto 0.6rem auto; width: 85%; border: 1px solid var(--line); box-sizing: border-box; }
+        .info-box span.label { font-weight: 700; color: #4b5563; }
+        .info-box .sep { margin: 0 0.2rem; font-size: 0.7rem; opacity: 0.5; }
+        .detailed-result-card .turnout-info { text-align: center; font-size: 0.7rem; color: var(--faint); margin-top: 0.55rem; margin-bottom: 0; font-variant-numeric: tabular-nums; }
+
+        /* Result Badge Column */
+        .card-badge-container { width: 110px; flex-shrink: 0; display: flex; flex-direction: column; align-items: stretch; }
+        .result-badge { flex: 1; border-radius: 0; display: flex; align-items: center; justify-content: center; text-align: center; flex-direction: column; line-height: 1.1; padding: 0.5rem; padding-left: 20%; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.1); font-size: 1rem; position: relative; overflow: hidden; box-sizing: border-box; min-height: 50px; }
+        .result-badge:last-child { box-shadow: none; }
+        .result-badge .badge-abbr { font-weight: 900; font-size: 1.05rem; display: block; margin-bottom: 0.05rem; }
+        .result-badge .badge-status { font-weight: 700; font-size: 1.05rem; opacity: 0.9; text-transform: uppercase; }
+
+        /* Branded Tooltip */
+        #dynamic-tooltip { position: fixed; font-family: 'Inter', system-ui, sans-serif; background-color: #15171a; color: white; padding: 0.4rem 0.7rem; border-radius: 8px; font-size: 0.82rem; font-weight: 700; z-index: 999999; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease; opacity: 0; transform: translateY(5px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); white-space: nowrap; }
+
+        /* Bar Chart */
+        .bar-wrapper { position: relative; margin-top: 0.1rem; margin-bottom: 0; }
+        .segmented-bar { display: flex; width: 100%; height: 1.6rem; border-top-left-radius: 7px; border-top-right-radius: 7px; overflow: hidden; }
+        .previous-segmented-bar { display: flex; width: 100%; height: 0.3rem; opacity: 0.55; border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; overflow: hidden; margin-top: 2px; }
+        .bar-segment, .previous-bar-segment { height: 100%; }
+        .bar-segment { transition: opacity 0.15s ease-out; cursor: pointer; display: flex; justify-content: center; align-items: center; color: white; font-weight: 700; font-size: 0.72rem; text-shadow: none; overflow: hidden; pointer-events: auto; font-variant-numeric: tabular-nums; }
+        .previous-bar-segment { transition: filter 0.15s ease-out; cursor: pointer; pointer-events: auto; }
+        .bar-wrapper:hover .bar-segment { opacity: 0.7; }
+        .bar-wrapper:hover .bar-segment:hover { opacity: 1; transform: scaleY(1.05); }
+        .bar-wrapper:hover .previous-bar-segment:hover { filter: brightness(1.2); }
+
+        /* Sort Section */
+        .sort-section { display: flex; align-items: center; justify-content: center; padding: 0; position: relative; }
+        .col-toggle { flex: 0 0 auto; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+        .col-toggle button { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.78rem; font-weight: 800; padding: 0.4rem 0.62rem; cursor: pointer; line-height: 1; font-variant-numeric: tabular-nums; }
+        .col-toggle button + button { border-left: 1px solid var(--line); }
+        .col-toggle button.active { background: var(--accent); color: #fff; }
+        .results-display-area.cols-1 .rc-grid { grid-template-columns: minmax(0, 1fr); }
+        .upcoming-display-area.cols-1 .rc-grid { grid-template-columns: minmax(0, 1fr); }
+        .upcoming-controls { display: flex; justify-content: flex-end; margin-top: -0.6rem; margin-bottom: 0.5rem; }
+        .upcoming-controls .col-toggle { position: static; transform: none; }
+        @media (max-width: 820px) { .col-toggle { display: none; } }
+        @media (max-width: 640px) {
+            .search-wrap { flex: 1 1 100%; }
+            .filter-toggle-btn { flex: 1 1 auto; text-align: center; }
+            .sort-group { flex: 1 1 100%; justify-content: center; }
+            .sort-group .ss-main { min-width: 0; width: 240px; max-width: 100%; flex: 0 1 auto; }
+        }
+        .sort-group { flex: 0 0 auto; display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+        .sort-group label { font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 0; }
+        .sort-group .ss-main { min-width: 180px; font-size: 0.78rem; }
+        .loader { border: 4px solid var(--line2); border-top: 4px solid var(--accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 40px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Upcoming Election Candidate Circles */
+        .standing-candidates-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; }
+        .candidate-circle { width: 12px; height: 12px; border-radius: 50%; cursor: default; transition: transform 0.12s ease; }
+        .candidate-circle:hover { transform: scale(1.35); }
+
+        /* Party Colors (Nowcast palette) */
+        .lab-bg { background-color: #E4003B; } .con-bg { background-color: #4167d1; } .rfm-bg { background-color: #17B9D1; } .res-bg { background-color: #051e40; } .ldm-bg { background-color: #ff6400; } .grn-bg { background-color: #00A85A; } .snp-bg { background-color: #e6d62e; } .plc-bg { background-color: #075d55; } .wpb-bg { background-color: #2853a5; } .ukip-bg { background-color: #6e3176; } .ind-bg { background-color: #888888; } .loc-bg { background-color: #ca80a8; } .oth-bg { background-color: #5f646c; }
+        .lab-text { color: #E4003B; } .con-text { color: #4167d1; } .rfm-text { color: #17B9D1; } .res-text { color: #051e40; } .ldm-text { color: #ff6400; } .grn-text { color: #00A85A; } .snp-text { color: #b8a800; } .plc-text { color: #075d55; } .wpb-text { color: #2853a5; } .ukip-text { color: #6e3176; } .ind-text { color: #888888; } .loc-text { color: #ca80a8; } .oth-text { color: #5f646c; }
+
+        /* --- RESPONSIVE PROTOCOLS --- */
+        @media (min-width: 901px) and (max-width: 1050px) {
+            .party-name-container .party-abbr { font-size: 1.4rem; }
+            .stat-main-number { font-size: 1.4rem; letter-spacing: -0.5px; }
+            .stat-sub-info { height: 1.2rem; }
+            .stat-label { font-size: 0.5rem; }
+            .change-pill { font-size: 0.5rem; padding: 0.1rem 0.2rem; min-width: 30px; }
+            .stat-block { gap: 0.3rem; padding-left: 0.2rem; padding-right: 0.1rem; border-left: none !important; }
+            .party-summary-card { padding: 0.5rem; gap: 0; }
+        }
+        /* Mobile View - Replaces Scroller with simple Buttons */
+        @media (max-width: 900px) {
+            .section-heading-container { margin: 1.3rem 0; padding-bottom: 0.8rem; }
+            .section-heading { font-size: 1.35rem; }
+            .agg-panel { padding: 0.85rem 0.8rem 0.95rem; margin-bottom: 1.75rem; }
+            .party-summary-grid { gap: 0.55rem; margin-bottom: 0; }
+            .party-summary-card { max-width: 100%; flex: 1 1 100%; padding: 0.45rem 0.7rem; }
+            .party-name-container .party-abbr { font-size: 1.7rem; }
+            .stat-main-number { font-size: 1.7rem; }
+            .stat-sub-info { height: 1.5rem; }
+            .rc-week-divider { margin: 2rem 0 0.8rem; }
+            .rc-grid { gap: 0.8rem; }
+        }
+
+        @media (max-width: 800px) {
+            .period-tab { flex: 1 1 40%; min-width: 0; padding: 0.6rem 0.4rem; }
+            .top-nav-wrapper { gap: 0.6rem; margin-bottom: 1.75rem; }
+            .toggle-old-years-btn { margin-bottom: 0.1rem; }
+        }
+
+        @media (max-width: 500px) {
+            .party-name-container .party-abbr { font-size: 1.5rem; }
+            .stat-main-number { font-size: 1.5rem; }
+            .stat-sub-info { height: 1.3rem; }
+            .stat-block { padding-left: 0.1rem; gap: 0.4rem; border-left: none !important; }
+            .change-pill { min-width: 32px; padding: 0.1rem 0.2rem; }
+        }
+        @media (max-width: 520px) {
+            .rc-row { grid-template-columns: 36px 1fr 46px 40px; gap: 6px; }
+            .rc-row-up { grid-template-columns: 36px 1fr 46px; }
+            .rc-ab { font-size: 0.62rem; height: 19px; }
+            .rc-bar-main { height: 13px; }
+            .rc-bar-prev { height: 5px; }
+            .rc-row-up .rc-bar-main { height: 19px; }
+            .rc-pct { font-size: 0.74rem; }
+            .rc-chg { font-size: 0.68rem; }
+            .rc-title { font-size: 1.02rem; }
+            .rc-meta { font-size: 0.7rem; gap: 3px 7px; line-height: 1.3; padding-left: 0.85rem; padding-right: 0.85rem; }
+            .rc-foot { font-size: 0.7rem; gap: 3px 7px; padding: 0.4rem 0.85rem 0.6rem; }
+            .rc-head { padding: 0.7rem 0.85rem 0.5rem; }
+            .rc-bars { padding: 0.4rem 0.85rem 0.55rem; gap: 1px; }
+            .rc-bars-up { gap: 1px; padding-top: 0.05rem; }
+            .rc-sub { padding-top: 0.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="by-election-page-container">
+
+        <div class="top-nav-wrapper">
+            <div class="period-main-row">
+                <button class="toggle-old-years-btn" id="toggle-old-years-btn">View Previous Years</button>
+                <button class="period-tab period-current" data-target="LE2026-LE2027">LE2026-LE2027</button>
+                <button class="upcoming-btn" id="upcoming-btn" data-target="upcoming">Upcoming By-Elections</button>
+            </div>
+            <div class="period-tabs-container" id="period-tabs">
+                <button class="period-tab old-year" data-target="GE2019-LE2021">GE2019-LE2021</button>
+                <button class="period-tab old-year" data-target="LE2021-LE2022">LE2021-LE2022</button>
+                <button class="period-tab old-year" data-target="LE2022-LE2023">LE2022-LE2023</button>
+                <button class="period-tab old-year" data-target="LE2023-LE2024">LE2023-LE2024</button>
+                <button class="period-tab old-year" data-target="LE2024-GE2024">LE2024-GE2024</button>
+                <button class="period-tab old-year" data-target="GE2024-LE2025">GE2024-LE2025</button>
+                <button class="period-tab old-year" data-target="LE2025-LE2026">LE2025-LE2026</button>
+            </div>
+        </div>
+        <div id="loading-message"><div class="loader"></div></div>
+        <div id="error-message" style="display: none;"></div>
+
+        <div id="main-content" style="display: none;">
+
+            <div id="results-dashboard">
+                <div class="box-title">Aggregate Results</div>
+                <div class="agg-panel" id="agg-panel">
+                    <div class="agg-filter-banner" id="agg-filter-banner"></div>
+                    <div id="party-summary-grid" class="party-summary-grid"></div>
+                </div>
+                <div id="results-view">
+                    <div class="box-title">Sort &amp; Filter</div>
+                    <div class="results-controls-panel">
+                        <div class="controls-bar">
+                            <div class="search-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <input id="search-input" type="text" placeholder="Search ward or council…" autocomplete="off">
+                            </div>
+                            <button id="filter-toggle-btn" class="filter-toggle-btn">Filters ▼</button>
+                            <div class="sort-group"><label for="sort-by-select">Sort:</label><select id="sort-by-select"></select></div>
+                            <div class="col-toggle" id="col-toggle" aria-label="Columns"><button type="button" data-cols="1" title="One column">1</button><button type="button" data-cols="2" title="Two columns">2</button></div>
+                        </div>
+                        <div id="filter-section" class="filter-section">
+                                <div class="filter-group"><label for="council-filter">Filter by Council:</label><select id="council-filter" multiple></select></div>
+                                <div class="filter-group"><label for="party-filter">Filter by Winning Party:</label><select id="party-filter" multiple></select></div>
+                                <div class="filter-group"><label for="defending-party-filter">Filter by Defending Party:</label><select id="defending-party-filter" multiple></select></div>
+                                <div class="filter-group"><label for="standing-filter">Filter by Parties Standing:</label><select id="standing-filter" multiple></select></div>
+                                <div class="filter-group"><label for="region-filter">Filter by Region:</label><select id="region-filter" multiple></select></div>
+                                <div class="filter-group"><label for="last-up-filter">Filter by Last Up Year:</label><select id="last-up-filter" multiple></select></div>
+                                <div class="filter-group"><label for="start-date-filter">From Date:</label><input type="date" id="start-date-filter" class="ss-single-selected" style="border: 1px solid #d1d5db; border-radius: 8px; padding: 0.6rem 1rem; font-family: 'Inter', sans-serif;"></div>
+                                <div class="filter-group"><label for="end-date-filter">To Date:</label><input type="date" id="end-date-filter" class="ss-single-selected" style="border: 1px solid #d1d5db; border-radius: 8px; padding: 0.6rem 1rem; font-family: 'Inter', sans-serif;"></div>
+                        </div>
+                    </div>
+                    <div id="results-display-area" class="results-display-area"></div>
+                </div>
+            </div>
+            <div id="upcoming-view" style="display: none;">
+                <div class="upcoming-controls"><div class="col-toggle" id="col-toggle-up" aria-label="Columns"><button type="button" data-cols="1" title="One column">1</button><button type="button" data-cols="2" title="Two columns">2</button></div></div>
+                <div id="upcoming-display-area" class="upcoming-display-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dynamic-tooltip"></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- CONFIGURATION & GLOBALS ---
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyp19mEWGo5CeJZ8tmmayAWP-C1FGx0amrdIm2kbtMReQ1kp-et88Cw0MvmD6Tw4piGHA/exec';
+
+    const partyInfo = { 'LAB': { name: 'Labour', color: '#E4003B', cssClass: 'lab' }, 'CON': { name: 'Conservative', color: '#4167d1', cssClass: 'con' }, 'RFM': { name: 'Reform', color: '#17B9D1', cssClass: 'rfm' }, 'RES': { name: 'Restore', color: '#051e40', cssClass: 'res' }, 'LDM': { name: 'Lib Dem', color: '#ff6400', cssClass: 'ldm' }, 'GRN': { name: 'Green', color: '#00A85A', cssClass: 'grn' }, 'SNP': { name: 'SNP', color: '#e6d62e', cssClass: 'snp' }, 'PLC': { name: 'Plaid Cymru', color: '#075d55', cssClass: 'plc' }, 'WPB': { name: 'Workers Party', color: '#2853a5', cssClass: 'wpb' }, 'UKIP': { name: 'UKIP', color: '#6e3176', cssClass: 'ukip' }, 'IND': { name: 'Independent', color: '#888888', cssClass: 'ind' }, 'LOC': { name: 'Local', color: '#ca80a8', cssClass: 'loc' }, 'OTH': { name: 'Other', color: '#5f646c', cssClass: 'oth' } };
+
+    const REGION_MAP = { NE: 'North East', YH: 'Yorkshire & Humber', EA: 'East Anglia', EM: 'East Midlands', LD: 'London', SC: 'Scotland', SE: 'South East', SW: 'South West', WA: 'Wales', NW: 'North West', WM: 'West Midlands' };
+    const PARTY_BREAKDOWN_MAP = [ { abbr: 'LAB', shareKey: 'LAB Share', changeKey: 'LAB Change', prevKey: 'LAB Previous', stdKey: 'LAB Standing' }, { abbr: 'CON', shareKey: 'CON Share', changeKey: 'CON Change', prevKey: 'CON Previous', stdKey: 'CON Standing' }, { abbr: 'RFM', shareKey: 'RFM Share', changeKey: 'RFM Change', prevKey: 'RFM Previous', stdKey: 'RFM Standing' }, { abbr: 'RES', shareKey: 'RES Share', changeKey: 'RES Change', prevKey: 'RES Previous', stdKey: 'RES Standing' }, { abbr: 'UKIP', shareKey: 'UKIP Share', changeKey: 'UKIP Change', prevKey: 'UKIP Previous', stdKey: 'UKIP Standing' }, { abbr: 'LDM', shareKey: 'LDM Share', changeKey: 'LDM Change', prevKey: 'LDM Previous', stdKey: 'LDM Standing' }, { abbr: 'GRN', shareKey: 'GRN Share', changeKey: 'GRN Change', prevKey: 'GRN Previous', stdKey: 'GRN Standing' }, { abbr: 'SNP', shareKey: 'SNP Share', changeKey: 'SNP Change', prevKey: 'SNP Previous', stdKey: 'SNP Standing' }, { abbr: 'PLC', shareKey: 'PLC Share', changeKey: 'PLC Change', prevKey: 'PLC Previous', stdKey: 'PLC Standing' }, { abbr: 'IND', shareKey: 'IND Share', changeKey: 'IND Change', prevKey: 'IND Previous', stdKey: 'IND Standing' }, { abbr: 'LOC', shareKey: 'LOC Share', changeKey: 'LOC Change', prevKey: 'LOC Previous', stdKey: 'LOC Standing' }, { abbr: 'OTH', shareKey: 'OTH Share', changeKey: 'OTH Change', prevKey: 'OTH Previous', stdKey: 'OTH Standing' } ];
+    const POLITICAL_ORDER = ['GRN', 'PLC', 'SNP', 'LAB', 'LDM', 'IND', 'LOC', 'OTH', 'UKIP', 'CON', 'RFM', 'RES'];
+    const validPeriods = ['GE2019-LE2021', 'LE2021-LE2022', 'LE2022-LE2023', 'LE2023-LE2024', 'LE2024-GE2024', 'GE2024-LE2025', 'LE2025-LE2026', 'LE2026-LE2027'];
+
+    // --- DETERMINE DEFAULT PERIOD (AND URL PARSING) ---
+    const today = new Date();
+    const cutoffDate = new Date('2026-05-07T00:00:00Z');
+    let currentPeriod = today < cutoffDate ? 'LE2025-LE2026' : 'LE2026-LE2027';
+    const initialHash = window.location.hash.substring(1);
+    if (validPeriods.includes(initialHash)) {
+        currentPeriod = initialHash;
+    }
+    // --- FRONTEND CACHE ---
+    const cachedTabData = {};
+    // STATE & DOM
+    const dom = {
+        loading: document.getElementById('loading-message'), error: document.getElementById('error-message'), mainContent: document.getElementById('main-content'), partySummaryGrid: document.getElementById('party-summary-grid'), aggPanel: document.getElementById('agg-panel'), aggFilterBanner: document.getElementById('agg-filter-banner'),
+        filterToggleBtn: document.getElementById('filter-toggle-btn'), filterSection: document.getElementById('filter-section'), searchInput: document.getElementById('search-input'),
+        councilFilter: document.getElementById('council-filter'), partyFilter: document.getElementById('party-filter'), defendingPartyFilter: document.getElementById('defending-party-filter'), standingFilter: document.getElementById('standing-filter'), regionFilter: document.getElementById('region-filter'), lastUpFilter: document.getElementById('last-up-filter'),
+        startDateFilter: document.getElementById('start-date-filter'), endDateFilter: document.getElementById('end-date-filter'),
+        sortBySelect: document.getElementById('sort-by-select'), colToggle: document.getElementById('col-toggle'),
+        resultsDisplayArea: document.getElementById('results-display-area'), upcomingDisplayArea: document.getElementById('upcoming-display-area'), dynamicTooltip: document.getElementById('dynamic-tooltip'), colToggleUp: document.getElementById('col-toggle-up'),
+        resultsDashboard: document.getElementById('results-dashboard'), upcomingView: document.getElementById('upcoming-view'),
+        periodTabs: document.querySelectorAll('.period-tab, .upcoming-btn'),
+        toggleOldYearsBtn: document.getElementById('toggle-old-years-btn')
+    };
+
+    let slimSelects = {};
+    const state = {
+        allResults: [], upcoming: [], aggregate: {}, sortBy: 'newest',
+        filters: { council: null, party: null, startDate: null, endDate: null, defendingParty: null, standing: null, region: null, lastUp: null, search: '' },
+        get hasActiveFilters() {
+            const f = this.filters;
+            const listOn = (v) => Array.isArray(v) && v.length > 0;
+            return !!(f.startDate || f.endDate || f.search || listOn(f.council) || listOn(f.party) || listOn(f.defendingParty) || listOn(f.standing) || listOn(f.region) || listOn(f.lastUp));
+        },
+        get matchingResults() {
+            return this.allResults.filter(r => {
+                const afterStartDate = !this.filters.startDate || r.DateObject >= this.filters.startDate;
+                const beforeEndDate = !this.filters.endDate || r.DateObject <= this.filters.endDate;
+
+                const councilMatch = (!this.filters.council || this.filters.council.length === 0) || this.filters.council.includes(r.Council);
+
+                const winnerParties = [r.Winner, r.Winner2, r.Winner3].filter(Boolean);
+                const partyMatch = (!this.filters.party || this.filters.party.length === 0) || this.filters.party.some(p => winnerParties.includes(p));
+
+                const defendingParties = [r.Defending, r.Defending2, r.Defending3].filter(Boolean);
+                const defendingMatch = (!this.filters.defendingParty || this.filters.defendingParty.length === 0) || this.filters.defendingParty.some(p => defendingParties.includes(p));
+
+                const regionMatch = (!this.filters.region || this.filters.region.length === 0) || this.filters.region.includes(r.Region);
+                // Every selected party must have stood (a vote share above zero) in this contest.
+                const standingMatch = (!this.filters.standing || this.filters.standing.length === 0) || this.filters.standing.every(p => parseFloat(r[`${p} Share`]) > 0);
+
+                const lastUpMatch = (!this.filters.lastUp || this.filters.lastUp.length === 0) || this.filters.lastUp.includes(String(r['Last Up']));
+
+                const q = this.filters.search;
+                const searchMatch = !q || ((r['Ward Name'] || '').toLowerCase().includes(q) || (r.Council || '').toLowerCase().includes(q));
+
+                return afterStartDate && beforeEndDate && councilMatch && partyMatch && defendingMatch && standingMatch && regionMatch && lastUpMatch && searchMatch;
+            });
+        },
+        get filteredResults() {
+            let results = this.matchingResults;
+            const sortKey = this.sortBy;
+            if (sortKey === 'newest') { results.sort((a, b) => b.DateObject - a.DateObject); }
+            else if (sortKey === 'oldest') { results.sort((a, b) => a.DateObject - b.DateObject); }
+            else if (sortKey === 'turnout_desc') { results.sort((a, b) => (parseFloat(b['Turnout']) || 0) - (parseFloat(a['Turnout']) || 0)); }
+            else if (sortKey === 'turnout_asc') { results.sort((a, b) => (parseFloat(a['Turnout']) || 0) - (parseFloat(b['Turnout']) || 0)); }
+            else if (sortKey === 'majority_desc' || sortKey === 'majority_asc') {
+                const nonScottishResults = results.filter(r => r.Region !== 'SC');
+                const scottishResults = results.filter(r => r.Region === 'SC');
+                if (sortKey === 'majority_desc') { nonScottishResults.sort((a, b) => (parseFloat(b['Majority Pct']) || 0) - (parseFloat(a['Majority Pct']) || 0)); }
+                else { nonScottishResults.sort((a, b) => (parseFloat(a['Majority Pct']) || 0) - (parseFloat(b['Majority Pct']) || 0)); }
+                results = nonScottishResults.concat(scottishResults);
+            } else if (sortKey.startsWith('share_')) {
+                const parts = sortKey.split('_'); const partyAbbr = parts[1]; const direction = parts[2];
+                const shareKey = `${partyAbbr} Share`;
+                results = results.filter(r => parseFloat(r[shareKey]) > 0);
+                if (direction === 'desc') { results.sort((a, b) => (parseFloat(b[shareKey]) || 0) - (parseFloat(a[shareKey]) || 0)); }
+                else { results.sort((a, b) => (parseFloat(a[shareKey]) || 0) - (parseFloat(b[shareKey]) || 0)); }
+            } else if (sortKey.startsWith('change_')) {
+                const parts = sortKey.split('_'); const partyAbbr = parts[1]; const direction = parts[2];
+                const changeKey = `${partyAbbr} Change`;
+                results = results.filter(r => r[changeKey] !== undefined && r[changeKey] !== "");
+                if (direction === 'desc') { results.sort((a, b) => (parseFloat(b[changeKey]) || 0) - (parseFloat(a[changeKey]) || 0)); }
+                else { results.sort((a, b) => (parseFloat(a[changeKey]) || 0) - (parseFloat(b[changeKey]) || 0)); }
+            }
+            return results;
+        }
+    };
+
+    // --- UTILITY FUNCTIONS ---
+    const formatArrowChange = (val, isPct) => {
+        const num = parseFloat(val);
+        if (isNaN(num)) return '–';
+        if (num === 0) return 'NC';
+        const arrow = num > 0 ? '▲' : '▼';
+        const absNum = Math.abs(num);
+        return `${arrow} ${isPct ? absNum.toFixed(1) : absNum}`;
+    };
+    const safePercent = (val) => { const num = parseFloat(val); return isNaN(num) ? 'N/A' : `${(num * 100).toFixed(1)}%`; };
+    const getTextColorForBackground = (hexColor) => {
+        if (!hexColor || hexColor.length < 4) return '#FFFFFF'; let r, g, b; if (hexColor.length === 4) { r = parseInt(hexColor[1] + hexColor[1], 16); g = parseInt(hexColor[2] + hexColor[2], 16); b = parseInt(hexColor[3] + hexColor[3], 16); } else { const rgbInt = parseInt(hexColor.slice(1), 16); r = (rgbInt >> 16) & 0xff; g = (rgbInt >> 8) & 0xff; b = (rgbInt >> 0) & 0xff; }
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 140 ? '#000000' : '#FFFFFF';
+    };
+    const formatDateUK = (dateObj) => {
+        if (!dateObj || isNaN(dateObj.getTime())) return 'N/A';
+        return `${dateObj.getDate().toString().padStart(2, '0')}/${(dateObj.getMonth() + 1).toString().padStart(2, '0')}/${dateObj.getFullYear().toString().slice(-2)}`;
+    };
+    // --- VIEW SWITCHING ---
+    const switchView = (targetView) => {
+        const isUpcoming = targetView === 'upcoming';
+
+        dom.resultsDashboard.style.display = isUpcoming ? 'none' : 'block';
+        dom.upcomingView.style.display = isUpcoming ? 'block' : 'none';
+        dom.periodTabs.forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.target === (isUpcoming ? 'upcoming' : currentPeriod));
+        });
+    };
+
+    // --- WARD PROFILE PANEL ---
+    // Ward files sit in ward-data/ next to this page, or on GitHub Pages when the page is pasted into Squarespace.
+    const WARD_REMOTE = 'https://electionmapsuk.github.io/custom-nowcast/byelections/ward-data/';
+    const WARD_BASES = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['ward-data/', WARD_REMOTE] : [WARD_REMOTE];
+    // Sheet names -> ward files. Exact names first, then a cautious fuzzy match.
+    const wpNorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’.]/g, '').replace(/\b(ward|division|ed)\b\s*$/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bst\s/g, 'saint ').trim();
+    const wpKey = (s) => wpNorm(s).replace(/\b(and|the|of|with|city|county|borough|council|upon)\b/g, '').replace(/ /g, '');
+    const WP_ALIAS = { wirall: 'wirral', invercylde: 'inverclyde', 'na h eileanan an iar': 'na h eileanan siar', hull: 'kingston upon hull city of', bcp: 'bournemouth christchurch and poole', bournemouth: 'bournemouth christchurch and poole', durham: 'county durham', newcastle: 'newcastle upon tyne', richmond: 'richmond upon thames', kingston: 'kingston upon thames', herts: 'hertfordshire', 'east riding': 'east riding of yorkshire', anglesey: 'isle of anglesey', 'ynys mon': 'isle of anglesey', 'western isles': 'na h eileanan siar', 'comhairle nan eilean siar': 'na h eileanan siar', shetland: 'shetland islands', orkney: 'orkney islands', edinburgh: 'city of edinburgh', glasgow: 'glasgow city', aberdeen: 'aberdeen city', dundee: 'dundee city', rct: 'rhondda cynon taf', 'windsor and maidenhead': 'windsor and maidenhead', telford: 'telford and wrekin', 'kings lynn': 'kings lynn and west norfolk', scilly: 'isles of scilly', southend: 'southend on sea', stockton: 'stockton on tees', blackburn: 'blackburn with darwen', stoke: 'stoke on trent', bath: 'bath and north east somerset', banes: 'bath and north east somerset' };
+    const wpDist = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+    const wpDirs = (s) => (wpNorm(s).match(/\b(north|south|east|west|central|upper|lower|city)\b/g) || []).sort().join();
+    const wpCouncil = (name, names) => {
+        const n = wpNorm(name), t = WP_ALIAS[n] || n, k = wpKey(t); let fz = null;
+        for (const c in names) { if (wpKey(c) === k) return names[c]; }
+        for (const c in names) { if (k.length > 7 && wpDirs(c) === wpDirs(t) && wpDist(wpKey(c), k) === 1) fz = names[c]; }
+        return fz;
+    };
+    const wpWard = (name, wards) => {
+        const n = wpNorm(name), k = wpKey(name), ids = Object.keys(wards), one = (f) => { const h = ids.filter(f); return h.length === 1 ? h[0] : null; };
+        const words = (s) => wpNorm(s).split(' ').filter(w => !/^(and|the|of|with)$/.test(w)).sort().join('');
+        return one(i => wpNorm(wards[i].n) === n) || one(i => wpKey(wards[i].n) === k) || one(i => words(wards[i].n) === words(name))
+            || one(i => wpDirs(wards[i].n) === wpDirs(name) && k.length > 6 && wpDist(wpKey(wards[i].n), k) <= (k.length > 11 ? 2 : 1))
+            // Wales: "English (Welsh)" or "Community: Ward" names, and long joint names cut short in the sheet
+            || one(i => wards[i].n.split(/[:\/(]/).some(x => wpKey(x) === k) && wpDirs(wards[i].n) === wpDirs(name));
+    };
+    const wpEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const wpAttr = (be) => `data-wp="${wpEsc(be['Ward Name'])}" data-wc="${wpEsc(be.Council)}"`;
+    const wpButton = (be) => `<button type="button" class="rc-more" ${wpAttr(be)}>Ward profile &rsaquo;</button>`;
+    const wpFiles = {}, wpShards = {}; let wpIndex = null, wpNow = null, wpToken = 0;
+    window.EMWD = (g, d) => { wpShards[g] = d; }; window.EMWI = (d) => { wpIndex = d; }; window.EMWN = (d) => { wpNow = d; };
+    const wpTag = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Could not load ' + src)); }; document.head.appendChild(s); });
+    const wpLoad = (f, bust) => wpFiles[f] || (wpFiles[f] = WARD_BASES.reduce((p, b) => p.catch(() => wpTag(b + f + (bust ? '?d=' + new Date().toISOString().slice(0, 10) : ''))), Promise.reject()).catch(e => { delete wpFiles[f]; throw e; }));
+    // Councillors and party colours come live from the council dashboard's own weekly data.
+    const WARD_COUNCILS = 'https://electionmapsuk.github.io/custom-nowcast/councils/';
+    const wpJsonP = {};
+    const wpJson = (f) => wpJsonP[f] || (wpJsonP[f] = fetch(WARD_COUNCILS + 'data/' + f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); }).catch(e => { delete wpJsonP[f]; throw e; }));
+
+    const WP_PARTIES = ['LAB', 'CON', 'RFM', 'LDM', 'GRN', 'RES', 'SNP', 'PLC', 'IND'];
+    // Ward share = constituency Nowcast share x the ward's lean, back to 100%; wards split between seats are weighted by adults.
+    const wpEstimate = (ward) => {
+        const w = WP_PARTIES.map(() => 0), s = WP_PARTIES.map(() => 0), seats = [];
+        (ward.l || []).forEach(([code, wt, f]) => {
+            const c = wpNow.seats[code]; if (!c) return;
+            const q = c[2].map((v, i) => v * f[i]), t = q.reduce((a, b) => a + b, 0); if (!t) return;
+            q.forEach((v, i) => { w[i] += wt * v / t; s[i] += wt * c[2][i]; }); seats.push({ name: c[0], win: c[1], wt });
+        });
+        const t = w.reduce((a, b) => a + b, 0), u = s.reduce((a, b) => a + b, 0);
+        return t ? { seats, rows: WP_PARTIES.map((p, i) => ({ p, v: 100 * w[i] / t, c: 100 * s[i] / u })).sort((a, b) => b.v - a.v) } : null;
+    };
+    const WP_GROUPS = [
+        ['Age (adults)', [['a16_29', '16–29', '18–29'], ['a30_44', '30–44'], ['a45_64', '45–64'], ['a65p', '65 and over']]],
+        ['Ethnicity', [['wbrit', 'White British'], ['white_oth', 'White other'], ['asian', 'Indian, Pakistani or Bangladeshi', 'Asian'], ['black', 'Black']]],
+        ['Housing', [['outright', 'Own outright'], ['mortgage', 'Mortgage or shared ownership'], ['social', 'Social rent'], ['private', 'Private rent']]],
+        ['Education', [['deg', 'Degree or equivalent'], ['noqual', 'No qualifications']]],
+        ['Work', [['prof', 'Higher managerial or professional'], ['routine', 'Routine or semi-routine']]],
+        ['Religion', [['christian', 'Christian'], ['norel', 'No religion'], ['muslim', 'Muslim'], ['hindu', 'Hindu', '', 2], ['sikh', 'Sikh', '', 2], ['jewish', 'Jewish', '', 2]]]   // last three only where at least 2%
+    ];
+    const wpChip = (p) => { const i = partyInfo[p] || { color: '#6B7280' }; const t = (p === 'RFM' || p === 'LOC') ? '#FFFFFF' : getTextColorForBackground(i.color); return `<span class="rc-ab" style="background:${i.color};color:${t}">${p}</span>`; };
+    const wpName = (p) => (p === 'IND' ? 'Independents/others' : (partyInfo[p] || {}).name || p);
+    const wpPct = (v) => (v > 0 && v < 1 ? '<1' : Math.round(v)) + '%';
+
+    const wpDialog = document.createElement('dialog'); wpDialog.className = 'wp-dialog'; wpDialog.setAttribute('aria-labelledby', 'wp-title'); document.body.appendChild(wpDialog);
+    wpDialog.addEventListener('click', (e) => { if (e.target === wpDialog || e.target.closest('.wp-close')) wpDialog.close(); });
+    wpDialog.addEventListener('close', () => { wpToken++; document.documentElement.style.overflow = ''; });
+    const wpFrame = (title, sub, body) => { wpDialog.innerHTML = `<div class="wp-head"><div><h2 id="wp-title">${wpEsc(title)}</h2><p>${wpEsc(sub)}</p></div><button type="button" class="wp-close" aria-label="Close">&times;</button></div><div class="wp-body">${body}</div>`; };
+
+    const wpGeneral = (ward) => {
+        const e = wpNow && wpEstimate(ward); if (!e) return '<h3>General election estimate</h3><p class="wp-sub">Not available for this ward.</p>';
+        const rows = e.rows.filter(r => r.v >= 0.5), max = Math.max(35, rows[0].v), lead = rows[0], gap = Math.round(rows[0].v) - Math.round(rows[1].v);
+        const d = new Date(wpNow.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        const one = e.seats.length === 1, win = (s) => s.win === 'SPKR' ? 'the Speaker’s seat' : `Nowcast: ${wpName(s.win)}`;
+        const where = one ? `Constituency: <b>${wpEsc(e.seats[0].name)}</b> (${win(e.seats[0])}).` : `Split between ${e.seats.map(s => `<b>${wpEsc(s.name)}</b> (${Math.round(100 * s.wt)}% of adults; ${win(s)})`).join(' and ')}.`;
+        return `<h3>If there were a general election now</h3><p class="wp-sub">Ward estimate from the Nowcast of ${d}</p>
+            <div class="wp-bars"><div class="wp-row wp-hd"><span></span><span>Ward</span><span>${one ? 'Seat' : 'Seats'}</span></div>
+            ${rows.map(r => `<div class="wp-row" title="${wpName(r.p)}">${wpChip(r.p)}<div class="wp-bar"><i style="width:${(100 * r.v / max).toFixed(1)}%;background:${(partyInfo[r.p] || {}).color}"></i></div><b>${wpPct(r.v)}</b><em>${wpPct(r.c)}</em></div>`).join('')}</div>
+            <p class="wp-lead">${gap < 3 ? 'Too close to call in this ward.' : `${wpName(lead.p)} ahead by about ${gap} points in this ward.`} ${where}</p>`;
+    };
+    const wpDemographics = (ward, scot) => {
+        if (!ward.d) return '<section class="wp-demo"><h3>Who lives here</h3><p class="wp-sub">No census figures for this ward.</p></section>';
+        const F = wpIndex.fields, A = wpIndex.avg[scot ? 'S' : 'EW'], area = scot ? 'Scotland' : 'England and Wales';
+        return `<section class="wp-demo"><h3>Who lives here</h3><p class="wp-sub">${scot ? '2022' : '2021'} census, about ${ward.a.toLocaleString('en-GB')} ${scot ? 'residents' : 'people aged 16 and over'}. The black line on each bar is the ${area} average.</p><div class="wp-groups">
+            ${WP_GROUPS.map(([h, items]) => `<div><h4>${h}</h4>${items.filter(([k, , , min]) => ward.d[F.indexOf(k)] != null && ward.d[F.indexOf(k)] >= (min || 0)).map(([k, l, sl]) => { const i = F.indexOf(k), v = ward.d[i], a = A[i]; return `<div class="wp-d" title="${area} average: ${a.toFixed(1)}%"><span>${scot && sl ? sl : l}</span><b>${v.toFixed(v < 10 ? 1 : 0)}%</b><div><i style="width:${Math.min(100, v)}%"></i><u style="left:${a}%"></u></div></div>`; }).join('')}</div>`).join('')}</div></section>`;
+    };
+    const wpDark = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
+    // Same look as the council dashboard: wards filled by their councillors' parties, one stripe per seat.
+    const wpDrawMap = (g, id, members, council, parties) => {
+        const S = wpShards[g], el = document.getElementById('wp-map'); if (!el) return;
+        const kind = id.slice(0, 3), ids = Object.keys(S.wards).filter(k => k.slice(0, 3) === kind && k !== id).concat(id);
+        const box = (ks) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; ks.forEach(k => S.wards[k].g.forEach(p => { const r = p[0]; for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); } })); return [a, b, c, d]; };
+        const W = 460, H = 350, pad = 14, all = box(ids), me = box([id]);
+        // Show the whole council unless the ward would be too small to see, then move in towards it.
+        const fit = (b) => Math.min((W - 2 * pad) / (b[2] - b[0]), (H - 2 * pad) / (b[3] - b[1]));
+        const k0 = fit(all), k = Math.max(k0, Math.min(fit(me) * 0.3, k0 * 6)), mid = (b, i) => (b[i] + b[i + 2]) / 2;
+        const centre = (i, size) => { const half = (size / 2 - pad) / k; return (all[i + 2] - all[i]) <= 2 * half ? mid(all, i) : Math.max(all[i] + half, Math.min(all[i + 2] - half, mid(me, i))); };
+        const cx = centre(0, W), cy = centre(1, H), X = (x) => (W / 2 + (x - cx) * k).toFixed(1), Y = (y) => (H / 2 - (y - cy) * k).toFixed(1);
+        const path = (w) => w.g.map(p => p.map(r => { let o = ''; for (let i = 0; i < r.length; i += 2) o += (i ? 'L' : 'M') + X(r[i]) + ' ' + Y(r[i + 1]); return o + 'Z'; }).join('')).join('');
+        const col = (p) => (parties && parties[p] || {}).colour || '#858585', order = ['GRN', 'SNP', 'PLC', 'LAB', 'LDM', 'IND', 'LOC', 'CON', 'RFM', 'RES', 'VAC'], defs = {};
+        const seats = (w) => ((members && members.wards && members.wards[w]) || []);
+        const fill = (w) => {
+            const ps = seats(w).map(m => m.p).sort((a, b) => order.indexOf(a) - order.indexOf(b)); if (!ps.length) return '#dcdcd7'; if (ps.length === 1) return col(ps[0]);
+            const pid = 'wps-' + ps.join('-'), n = {};
+            defs[pid] = `<pattern id="${pid}" width="${8 * ps.length}" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${ps.map((p, i) => { n[p] = (n[p] || 0) + 1; return `<rect x="${8 * i}" width="8.2" height="8" fill="${wpDark(col(p), (n[p] - 1) * 0.1)}"/>`; }).join('')}</pattern>`;
+            return `url(#${pid})`;
+        };
+        const shapes = ids.slice(0, -1).map(w => `<path class="wp-w" data-id="${w}" d="${path(S.wards[w])}" fill="${fill(w)}" fill-rule="evenodd"><title>${wpEsc(S.wards[w].n)}</title></path>`).join('');
+        const d = path(S.wards[id]), main = `<path d="${d}" fill="${fill(id)}" fill-rule="evenodd" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${d}" fill="${fill(id)}" fill-rule="evenodd" stroke="#15171a" stroke-width="3" stroke-linejoin="round"><title>${wpEsc(S.wards[id].n)}</title></path>`;
+        const gb = wpIndex.gb.map(r => { let o = ''; for (let i = 0; i < r.length; i += 2) o += (i ? 'L' : 'M') + r[i] + ' ' + (1220 - r[i + 1]); return o + 'Z'; }).join('');
+        el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${Object.values(defs).join('')}</defs><g>${shapes}${main}</g></svg>
+            <svg class="wp-inset" viewBox="0 0 660 1230" aria-hidden="true"><path d="${gb}"/><circle cx="${mid(me, 0) / 100}" cy="${1220 - mid(me, 1) / 100}" r="34"/></svg>`;
+        el.onclick = (e) => { const t = e.target.closest('.wp-w'); if (t) wpShow(g, t.dataset.id); };
+        const cl = document.getElementById('wp-cllrs'), here = seats(id);
+        if (cl && here.length) cl.innerHTML = `<h4>Current councillor${here.length > 1 ? 's' : ''}</h4>${here.map(m => { const c = col(m.p); return `<div><span class="rc-ab" style="background:${c};color:${m.p === 'RFM' ? '#fff' : getTextColorForBackground(c)}">${wpEsc(m.p)}</span>${m.p === 'VAC' ? 'Vacant seat' : wpEsc(m.n)}${m.y ? `<em>up ${wpEsc(m.y)}</em>` : ''}</div>`; }).join('')}`;
+        const ln = document.getElementById('wp-dash');
+        if (ln && council && council.wards) { ln.href = `${WARD_COUNCILS}uk-council-control-widget.html?council=${encodeURIComponent(g)}&ward=${encodeURIComponent(id)}`; ln.hidden = false; }
+    };
+    const wpShow = (g, id) => {
+        const tok = ++wpToken, S = wpShards[g], w = S.wards[id], scot = id[0] === 'S';
+        wpFrame(w.n, S.name + (g.startsWith('E10') ? ' County Council division' : ''), `<div class="wp-top"><div><div class="wp-map" id="wp-map" role="group" aria-label="Map of ${wpEsc(S.name)} with ${wpEsc(w.n)} outlined"></div>
+            <div class="wp-cllrs" id="wp-cllrs"></div>
+            <p class="wp-links"><a id="wp-dash" hidden target="_blank" rel="noopener">See ${wpEsc(S.name)} in the council dashboard</a><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${w.x[0]}&amp;mlon=${w.x[1]}#map=14/${w.x[0]}/${w.x[1]}">Street map</a></p></div><div>${wpGeneral(w)}</div></div>${wpDemographics(w, scot)}
+            <p class="wp-note">The general election figures are a model estimate, not a poll: the constituency Nowcast is shared out between its wards using local election results and the census. On 211 Greater Manchester wards at the 2026 mayoral election, sharing out the actual constituency results this way was about 2 points out per party. Everything here is for today’s ward boundaries, which may differ from those used at an older by-election. Select another ward on the map to see its profile. Boundaries and census: ONS and National Records of Scotland. Councillors: Open Council Data UK.</p>`);
+        wpDialog.scrollTop = 0; wpDrawMap(g, id);
+        Promise.all([wpJson('councils.json'), wpJson(`members/${g}.json`)]).then(([c, m]) => { if (tok === wpToken) wpDrawMap(g, id, m, c.councils.find(x => x.gss === g), c.parties); }).catch(e => console.warn('Councillor data not available', e));
+    };
+    const wpOpen = async (wardName, council) => {
+        const tok = ++wpToken; wpFrame(wardName, council, '<p class="wp-msg">Loading ward profile…</p>');
+        if (!wpDialog.open) { wpDialog.showModal(); document.documentElement.style.overflow = 'hidden'; }
+        try {
+            await Promise.all([wpLoad('_index.js'), wpLoad('_nowcast.js', true)]);
+            const g = wpCouncil(council, wpIndex.names); if (g) await wpLoad(g + '.js');
+            if (tok !== wpToken) return;
+            const id = g && wpWard(wardName, wpShards[g].wards);
+            if (!id) { wpFrame(wardName, council, `<p class="wp-msg">There is no profile for this ward. ${g ? 'It isn’t on the current ward map, usually because the boundaries have changed since this by-election.' : 'This council isn’t on the current council map, usually because it has since been replaced.'}</p>`); return; }
+            wpShow(g, id);
+        } catch (e) { console.error(e); if (tok === wpToken) wpFrame(wardName, council, '<p class="wp-msg">The ward data could not load. Please close this and try again.</p>'); }
+    };
+    [dom.resultsDisplayArea, dom.upcomingDisplayArea].forEach(a => a.addEventListener('click', (e) => { const t = e.target.closest('[data-wp]'); if (t) wpOpen(t.dataset.wp, t.dataset.wc); }));
+
+    // --- RENDER FUNCTIONS ---
+    const weekStartKey = (d) => { const dt = new Date(d); const day = (dt.getDay() + 6) % 7; dt.setDate(dt.getDate() - day); dt.setHours(0, 0, 0, 0); return dt.getTime(); };
+    const weekLabel = (d) => { const dt = new Date(weekStartKey(d)); const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return `Week commencing ${dt.getDate()} ${mon[dt.getMonth()]} ${dt.getFullYear()}`; };
+    const buildResultCard = (be) => {
+            const defendingParties = [be.Defending, be.Defending2, be.Defending3].filter(p => p && p.trim() !== '');
+            const defendingTag = defendingParties.map(abbr => {
+                const cssClass = (partyInfo[abbr] || {}).cssClass;
+                return cssClass ? `<span class="rc-def ${cssClass}-text"><b>${abbr}</b></span>` : `<b>${abbr}</b>`;
+            }).join(' & ') || 'N/A';
+            let gainHolds = [];
+            if (typeof be['Gain/Hold'] === 'string' && be['Gain/Hold'].includes('&')) {
+                gainHolds = be['Gain/Hold'].split('&').map(x => x.trim());
+            } else {
+                gainHolds = [(be['Gain/Hold'] || '').trim(), (be['Gain/Hold2'] || '').trim(), (be['Gain/Hold3'] || '').trim()];
+            }
+            const winners = [];
+            if (be.Winner && be.Winner.trim() !== '') winners.push({ abbr: be.Winner.trim(), status: (gainHolds[0] || '').toUpperCase() });
+            if (be.Winner2 && be.Winner2.trim() !== '') winners.push({ abbr: be.Winner2.trim(), status: (gainHolds[1] || gainHolds[0] || '').toUpperCase() });
+            if (be.Winner3 && be.Winner3.trim() !== '') winners.push({ abbr: be.Winner3.trim(), status: (gainHolds[2] || gainHolds[0] || '').toUpperCase() });
+
+            const badgesHtml = winners.map(w => {
+                const wp = partyInfo[w.abbr] || { color: '#6B7280' };
+                const tc = (w.abbr === 'RFM' || w.abbr === 'LOC') ? '#FFFFFF' : getTextColorForBackground(wp.color);
+                return `<span class="rc-badge" style="background:${wp.color};color:${tc};">${w.abbr} ${w.status}</span>`;
+            }).join('');
+
+            const votesFormatted = parseFloat(be.Votes) ? parseFloat(be.Votes).toLocaleString() : 'N/A';
+            const turnoutFormatted = safePercent(be.Turnout);
+            const majorityNum = parseFloat(be.Majority);
+            const majorityFormatted = !isNaN(majorityNum) ? majorityNum.toLocaleString() : 'N/A';
+            const majorityPctFormatted = safePercent(be['Majority Pct']);
+            const majorityMeta = be.Region === 'SC' ? '' : `<span class="rc-dot">&middot;</span><span><b>Majority</b> ${majorityFormatted} (${majorityPctFormatted})</span>`;
+            const displayDate = formatDateUK(be.DateObject);
+
+            const rows = PARTY_BREAKDOWN_MAP.map(pKey => {
+                const cur = parseFloat(be[pKey.shareKey]); const prev = parseFloat(be[pKey.prevKey]); const chg = parseFloat(be[pKey.changeKey]);
+                const curPct = !isNaN(cur) ? cur * 100 : 0; const prevPct = !isNaN(prev) ? prev * 100 : 0;
+                if (curPct <= 0 && prevPct <= 0) return null;
+                return { abbr: pKey.abbr, percent: curPct, prev: prevPct, change: !isNaN(chg) ? chg * 100 : NaN };
+            }).filter(Boolean).sort((a, b) => (b.percent - a.percent) || (b.prev - a.prev));
+            const scale = Math.max(35, ...rows.map(p => Math.max(p.percent, p.prev)));
+            const barsHtml = rows.map(p => {
+                const party = partyInfo[p.abbr] || { name: p.abbr, color: '#6B7280' };
+                const abTc = (p.abbr === 'RFM' || p.abbr === 'LOC') ? '#FFFFFF' : getTextColorForBackground(party.color);
+                const fill = Math.min(100, (p.percent / scale) * 100);
+                const prevPos = Math.min(100, (p.prev / scale) * 100);
+                const chg = p.change;
+                const isNew = p.prev <= 0 && p.percent > 0;
+                const chgTxt = isNew ? 'NEW' : (!isNaN(chg) ? `${chg > 0 ? '+' : ''}${chg.toFixed(1)}` : '&ndash;');
+                const chgCls = isNew ? 'new' : (!isNaN(chg) ? (chg > 0 ? 'up' : (chg < 0 ? 'down' : '')) : '');
+                const tip = `${party.name}: ${p.percent.toFixed(1)}%${p.prev > 0 ? ` (was ${p.prev.toFixed(1)}%)` : ' (new)'}`;
+                return `<div class="rc-row"><span class="rc-ab" style="background:${party.color};color:${abTc};">${p.abbr}</span><span class="rc-bar" data-tooltip="${tip}" data-color="${party.color}"><span class="rc-bar-main"><i style="width:${fill}%;background:${party.color};"></i></span><span class="rc-bar-prev">${p.prev > 0 ? `<i style="width:${prevPos}%;background-color:${party.color};"></i>` : ''}</span></span><span class="rc-pct">${p.percent.toFixed(1)}%</span><span class="rc-chg ${chgCls}">${chgTxt}</span></div>`;
+            }).join('');
+
+            const defColor = (partyInfo[be.Defending] || {}).color || 'var(--line)';
+            const winColor = (partyInfo[(winners[0] || {}).abbr] || {}).color || defColor;
+            return `<div class="detailed-result-card">
+                        <div class="rc-topbar" style="background:linear-gradient(90deg, ${defColor} 0%, ${winColor} 100%);"></div>
+                        <div class="rc-head">
+                            <div class="rc-title" ${wpAttr(be)}>${be['Ward Name']}<span class="rc-council">${be.Council}</span></div>
+                            <div class="rc-badges">${badgesHtml}</div>
+                        </div>
+                        <div class="rc-meta"><span><b>Date</b> ${displayDate}</span><span class="rc-dot">&middot;</span><span><b>Outgoing</b> ${defendingTag}</span><span class="rc-dot">&middot;</span><span><b>Last up</b> ${be['Last Up'] || 'N/A'}</span></div>
+                        <div class="rc-bars">${barsHtml}</div>
+                        <div class="rc-foot"><span><b>Turnout</b> ${votesFormatted} (${turnoutFormatted})</span>${majorityMeta}${wpButton(be)}</div>
+                    </div>`;
+    };
+    const renderResults = () => {
+        const results = state.filteredResults;
+        if (results.length === 0) { dom.resultsDisplayArea.innerHTML = '<p style="text-align: center; color: var(--muted); padding: 20px;">No results match the selected filters.</p>'; return; }
+        const isDateSort = state.sortBy === 'newest' || state.sortBy === 'oldest';
+        let html = '';
+        if (isDateSort) {
+            let lastWeek = null, open = false;
+            results.forEach(be => {
+                const wk = weekStartKey(be.DateObject);
+                if (wk !== lastWeek) {
+                    if (open) html += '</div>';
+                    html += `<div class="rc-week-divider"><span>${weekLabel(be.DateObject)}</span></div><div class="rc-grid">`;
+                    open = true; lastWeek = wk;
+                }
+                html += buildResultCard(be);
+            });
+            if (open) html += '</div>';
+        } else {
+            html = `<div class="rc-grid">${results.map(buildResultCard).join('')}</div>`;
+        }
+        dom.resultsDisplayArea.innerHTML = html;
+    };
+
+    // Rebuilds the aggregate table from a subset of results, mirroring the sheet's formulas:
+    // seats = count of winner/defending slots; vote share = party votes / all votes (votes = share x total votes).
+    // Previous share is weighted by 'Previous Election Votes' if the feed provides it, otherwise by current votes.
+    const computeAggregate = (results) => {
+        const num = (x) => { const v = parseFloat(x); return isNaN(v) ? 0 : v; };
+        const code = (x) => String(x || '').trim().toUpperCase();
+        const parties = [...new Set([...Object.keys(state.aggregate || {}), ...PARTY_BREAKDOWN_MAP.map(m => m.abbr)])];
+        const won = {}, defended = {}, votes = {}, prevVotes = {};
+        let totalVotes = 0, totalPrev = 0;
+        results.forEach(r => {
+            [r.Winner, r.Winner2, r.Winner3].map(code).filter(Boolean).forEach(p => { won[p] = (won[p] || 0) + 1; });
+            [r.Defending, r.Defending2, r.Defending3].map(code).filter(Boolean).forEach(p => { defended[p] = (defended[p] || 0) + 1; });
+            const v = num(r.Votes);
+            const pv = num(r['Previous Election Votes']) || v;
+            totalVotes += v; totalPrev += pv;
+            parties.forEach(p => {
+                votes[p] = (votes[p] || 0) + num(r[`${p} Share`]) * v;
+                prevVotes[p] = (prevVotes[p] || 0) + num(r[`${p} Previous`]) * pv;
+            });
+        });
+        const agg = {};
+        parties.forEach(p => {
+            const share = totalVotes ? votes[p] / totalVotes : 0;
+            const prev = totalPrev ? prevVotes[p] / totalPrev : 0;
+            agg[p] = { 'Party Abbr': p, 'Seats Won': won[p] || 0, 'Seats Change': (won[p] || 0) - (defended[p] || 0), 'Vote Share': share, 'Share Change': share - prev };
+        });
+        return agg;
+    };
+
+    const renderAggregateSummary = () => {
+        const filtered = state.hasActiveFilters && state.allResults.length > 0;
+        let data = state.aggregate;
+        if (dom.aggPanel) dom.aggPanel.classList.toggle('filtered', filtered);
+        if (filtered) {
+            const subset = state.matchingResults;
+            const seats = subset.reduce((n, r) => n + [r.Winner, r.Winner2, r.Winner3].filter(w => w && String(w).trim()).length, 0);
+            if (dom.aggFilterBanner) dom.aggFilterBanner.innerHTML = `<span class="agg-pill">Filtered</span>Showing aggregate for ${subset.length} of ${state.allResults.length} contests (${seats} seat${seats === 1 ? '' : 's'}) matching the selected filters, not the full results.`;
+            if (subset.length === 0) { dom.partySummaryGrid.innerHTML = '<div class="agg-empty">No contests match the selected filters.</div>'; return; }
+            data = computeAggregate(subset);
+        }
+        if (!data || Object.keys(data).length === 0) {
+            dom.partySummaryGrid.innerHTML = '';
+            return;
+        }
+
+        const partiesToDisplay = Object.keys(data)
+            .filter(abbr => {
+                const stats = data[abbr];
+                if (!stats) return false;
+                const share = parseFloat(stats['Vote Share']);
+                return !isNaN(share) && share > 0;
+            })
+            .sort((a, b) => {
+                const seatsA = parseFloat(data[a]['Seats Won']) || 0;
+                const seatsB = parseFloat(data[b]['Seats Won']) || 0;
+                if (seatsB !== seatsA) return seatsB - seatsA;
+
+                const shareA = parseFloat(data[a]['Vote Share']) || 0;
+                const shareB = parseFloat(data[b]['Vote Share']) || 0;
+                return shareB - shareA;
+            });
+
+        dom.partySummaryGrid.innerHTML = partiesToDisplay.map(abbr => {
+            const stats = data[abbr];
+            const party = partyInfo[abbr] || { color: '#6B7280', cssClass: 'oth' };
+            const aggVoteShare = (parseFloat(stats['Vote Share']) * 100);
+            const aggVoteShareChange = (parseFloat(stats['Share Change']) * 100);
+
+            const extraClasses = `party-summary-card ${party.cssClass}-bg`;
+            let overrideStyle = '';
+            if (abbr === 'RFM' || abbr === 'LOC') {
+                overrideStyle = 'color: #FFFFFF !important;';
+            }
+            return `
+            <div class="${extraClasses}" style="background-color: ${party.color}; ${overrideStyle}">
+
+                <div class="party-name-container">
+                    <span class="party-abbr">${abbr}</span>
+                </div>
+
+                <div class="stat-block">
+                    <div class="stat-main-number">${stats['Seats Won'] || 0}</div>
+                    <div class="stat-sub-info">
+                        <div class="stat-label">SEATS</div>
+                        <div class="change-pill" title="Seat Change">
+                            ${formatArrowChange(stats['Seats Change'])}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-block">
+                    <div class="stat-main-number">${isNaN(aggVoteShare) ? 'N/A' : aggVoteShare.toFixed(1)}</div>
+                    <div class="stat-sub-info">
+                        <div class="stat-label">% VOTES</div>
+                        <div class="change-pill" title="Share Change">
+                            ${isNaN(aggVoteShareChange) ? '–' : formatArrowChange(aggVoteShareChange, true)}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    };
+
+    const renderFilterControls = () => {
+        const createSelect = (key, placeholder, options) => {
+            if (slimSelects[key]) slimSelects[key].destroy();
+            slimSelects[key] = new SlimSelect({
+                select: dom[key],
+                settings: { placeholderText: placeholder, allowDeselect: true, closeOnSelect: false },
+                data: options,
+                events: { afterChange: () => updateFiltersAndRender() }
+            });
+        };
+        const uniqueCouncils = [...new Set(state.allResults.map(d => d.Council).filter(Boolean))].sort(); createSelect('councilFilter', 'Select Council...', [{ text: 'All Councils', value: '' }, ...uniqueCouncils.map(c => ({ text: c, value: c }))]);
+        const uniqueParties = [...new Set([...state.allResults.flatMap(d => [d.Winner, d.Winner2, d.Winner3])].filter(Boolean))].sort(); createSelect('partyFilter', 'Select Winner...', [{ text: 'All Winners', value: '' }, ...uniqueParties.map(p => ({ text: partyInfo[p]?.name || p, value: p }))]);
+        const uniqueDefending = [...new Set([...state.allResults.flatMap(d => [d.Defending, d.Defending2, d.Defending3])].filter(Boolean))].sort(); createSelect('defendingPartyFilter', 'Select Defending Party...', [{ text: 'All Parties', value: '' }, ...uniqueDefending.map(p => ({ text: partyInfo[p]?.name || p, value: p }))]);
+        const uniqueRegions = [...new Set(state.allResults.map(d => d.Region).filter(Boolean))].sort(); createSelect('regionFilter', 'Select Region...', [{ text: 'All Regions', value: '' }, ...uniqueRegions.map(r => ({ text: REGION_MAP[r] || r, value: r }))]);
+        const standingParties = PARTY_BREAKDOWN_MAP.map(m => m.abbr).filter(p => state.allResults.some(d => parseFloat(d[`${p} Share`]) > 0)).sort((a, b) => (partyInfo[a]?.name || a).localeCompare(partyInfo[b]?.name || b)); createSelect('standingFilter', 'Select Parties (all must stand)...', [{ text: 'Any Parties', value: '' }, ...standingParties.map(p => ({ text: partyInfo[p]?.name || p, value: p }))]);
+        const uniqueLastUp = [...new Set(state.allResults.map(d => d['Last Up']).filter(Boolean))].sort((a,b) => b-a); createSelect('lastUpFilter', 'Select Year...', [{ text: 'All Years', value: '' }, ...uniqueLastUp.map(y => ({ text: y, value: y }))]);
+    };
+
+    const renderSortControl = () => {
+        let sortOptions = [ { text: 'Date (New to Old)', value: 'newest'}, { text: 'Date (Old to New)', value: 'oldest'}, { text: 'Turnout (High to Low)', value: 'turnout_desc'}, { text: 'Turnout (Low to High)', value: 'turnout_asc'}, { text: 'Majority % (High to Low)', value: 'majority_desc'}, { text: 'Majority % (Low to High)', value: 'majority_asc'} ];
+
+        const activeParties = new Set();
+        state.allResults.forEach(r => {
+            PARTY_BREAKDOWN_MAP.forEach(p => {
+                const share = parseFloat(r[p.shareKey]);
+                const prev = parseFloat(r[p.prevKey]);
+                if ((!isNaN(share) && share > 0) || (!isNaN(prev) && prev > 0)) {
+                    activeParties.add(p.abbr);
+                }
+            });
+        });
+        PARTY_BREAKDOWN_MAP.filter(p => activeParties.has(p.abbr)).forEach(party => {
+            sortOptions.push({ text: `${party.abbr} Share (High to Low)`, value: `share_${party.abbr}_desc` });
+            sortOptions.push({ text: `${party.abbr} Share (Low to High)`, value: `share_${party.abbr}_asc` });
+            sortOptions.push({ text: `${party.abbr} Change (High to Low)`, value: `change_${party.abbr}_desc` });
+            sortOptions.push({ text: `${party.abbr} Change (Low to High)`, value: `change_${party.abbr}_asc` });
+        });
+
+        if (slimSelects['sortBySelect']) slimSelects['sortBySelect'].destroy();
+        slimSelects['sortBySelect'] = new SlimSelect({
+            select: dom.sortBySelect, data: sortOptions,
+            events: { afterChange: (newVal) => { state.sortBy = newVal[0].value; renderResults(); } }
+        });
+    };
+
+    const buildUpcomingCard = (be) => {
+        const defendingParties = [be.Defending, be.Defending2, be.Defending3].filter(Boolean);
+        const defendingTag = defendingParties.map(abbr => {
+            const cssClass = (partyInfo[abbr] || {}).cssClass;
+            return cssClass ? `<span class="rc-def ${cssClass}-text"><b>${abbr}</b></span>` : `<b>${abbr}</b>`;
+        }).join(' & ') || 'N/A';
+        const displayDate = formatDateUK(be.DateObject);
+        const defColor = (partyInfo[be.Defending] || {}).color || 'var(--line)';
+
+        const rows = PARTY_BREAKDOWN_MAP.map(pKey => { const share = parseFloat(be[pKey.prevKey]); return !isNaN(share) && share > 0 ? { abbr: pKey.abbr, percent: share * 100 } : null; }).filter(Boolean).sort((a, b) => b.percent - a.percent);
+        const scale = Math.max(35, ...rows.map(p => p.percent));
+        const barsHtml = rows.map(p => {
+            const party = partyInfo[p.abbr] || { name: p.abbr, color: '#6B7280' };
+            const abTc = (p.abbr === 'RFM' || p.abbr === 'LOC') ? '#FFFFFF' : getTextColorForBackground(party.color);
+            const fill = Math.min(100, (p.percent / scale) * 100);
+            const tip = `${party.name}: ${p.percent.toFixed(1)}%`;
+            return `<div class="rc-row rc-row-up"><span class="rc-ab" style="background:${party.color};color:${abTc};">${p.abbr}</span><span class="rc-bar" data-tooltip="${tip}" data-color="${party.color}"><span class="rc-bar-main"><i style="width:${fill}%;background:${party.color};"></i></span></span><span class="rc-pct">${p.percent.toFixed(1)}%</span></div>`;
+        }).join('');
+
+        const standingCandidates = POLITICAL_ORDER.map(abbr => ({ abbr: abbr, count: parseInt(be[(PARTY_BREAKDOWN_MAP.find(p => p.abbr === abbr) || {}).stdKey], 10) || 0 })).filter(p => p && p.count > 0);
+        let candidatesHtml = '';
+        if (standingCandidates.length > 0) {
+            const circlesHtml = standingCandidates.map(p => {
+                const party = partyInfo[p.abbr] || {};
+                return Array.from({length: p.count}, () => `<div class="candidate-circle" style="background-color: ${party.color};" title="${party.name}"></div>`).join('');
+            }).join('');
+            candidatesHtml = `<div class="rc-cands"><span class="rc-cands-label">Standing</span><div class="rc-cands-row">${circlesHtml}</div></div>`;
+        }
+
+        return `<div class="detailed-result-card">
+                    <div class="rc-topbar" style="background:${defColor};"></div>
+                    <div class="rc-head">
+                        <div class="rc-title" ${wpAttr(be)}>${be['Ward Name']}<span class="rc-council">${be.Council}</span></div>
+                        <div class="rc-badges"></div>
+                    </div>
+                    <div class="rc-meta"><span><b>Date</b> ${displayDate}</span><span class="rc-dot">&middot;</span><span><b>Outgoing</b> ${defendingTag}</span><span class="rc-dot">&middot;</span><span><b>Last up</b> ${be['Last Up'] || 'N/A'}</span></div>
+                    ${rows.length ? `<div class="rc-sub">Previous result</div><div class="rc-bars rc-bars-up">${barsHtml}</div>` : ''}
+                    ${candidatesHtml}
+                    <div class="rc-foot rc-foot-up">${wpButton(be)}</div>
+                </div>`;
+    };
+    const renderUpcomingElections = () => {
+        const upcoming = state.upcoming.sort((a, b) => a.DateObject - b.DateObject);
+        if (upcoming.length === 0) { dom.upcomingDisplayArea.innerHTML = '<p style="text-align:center; color:var(--muted); padding: 20px;">No upcoming by-elections currently scheduled.</p>'; return; }
+        let html = '', lastWeek = null, open = false;
+        upcoming.forEach(be => {
+            const wk = weekStartKey(be.DateObject);
+            if (wk !== lastWeek) {
+                if (open) html += '</div>';
+                html += `<div class="rc-week-divider"><span>${weekLabel(be.DateObject)}</span></div><div class="rc-grid">`;
+                open = true; lastWeek = wk;
+            }
+            html += buildUpcomingCard(be);
+        });
+        if (open) html += '</div>';
+        dom.upcomingDisplayArea.innerHTML = html;
+    };
+
+    // --- EVENT HANDLERS & INITIALIZATION ---
+    const updateFiltersAndRender = () => {
+        const getVal = (key) => { const v = slimSelects[key]?.getSelected(); return Array.isArray(v) ? v.filter(x => x !== '' && x != null) : v; };
+        state.filters = {
+            council: getVal('councilFilter'), party: getVal('partyFilter'), defendingParty: getVal('defendingPartyFilter'), standing: getVal('standingFilter'),
+            region: getVal('regionFilter'), lastUp: getVal('lastUpFilter'),
+            startDate: dom.startDateFilter.value ? new Date(dom.startDateFilter.value + 'T00:00:00Z') : null,
+            endDate: dom.endDateFilter.value ? new Date(dom.endDateFilter.value + 'T23:59:59Z') : null,
+            search: (dom.searchInput && dom.searchInput.value || '').trim().toLowerCase(),
+        };
+        renderAggregateSummary();
+        renderResults();
+    };
+
+    let activeRenderTarget = null;
+    const applyDataAndRender = (data, targetPeriod) => {
+        if (targetPeriod !== activeRenderTarget) return;
+        state.aggregate = data.aggregate || {};
+        state.allResults = (data.results || []).map(r => ({ ...r, DateObject: new Date(r.Date) }));
+        if(data.upcoming) {
+             state.upcoming = (data.upcoming || []).map(u => ({ ...u, DateObject: new Date(u.Date) }));
+        }
+        setTimeout(() => {
+            if (targetPeriod !== activeRenderTarget) return;
+            try {
+                renderFilterControls();
+                renderSortControl();
+                updateFiltersAndRender(); // syncs filters from the controls, then renders aggregate + results
+                renderUpcomingElections();
+
+                dom.loading.style.display = 'none';
+                dom.mainContent.style.display = 'block';
+            } catch (err) {
+                dom.loading.style.display = 'none';
+                dom.error.style.display = 'block';
+                dom.error.textContent = `Render error: ${err && err.message ? err.message : err}`;
+                console.error('Render error:', err);
+            }
+        }, 50);
+    };
+    const initializePage = async (targetPeriod) => {
+        activeRenderTarget = targetPeriod;
+
+        dom.loading.style.display = 'block';
+        dom.mainContent.style.display = 'none';
+        dom.error.style.display = 'none';
+        dom.resultsDashboard.style.display = 'block';
+        dom.upcomingView.style.display = 'none';
+
+        dom.periodTabs.forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.target === targetPeriod);
+        });
+
+        // Auto-expand tabs if an old year is loaded
+        const targetTab = document.querySelector(`.period-tab[data-target="${targetPeriod}"]`);
+        if (targetTab && targetTab.classList.contains('old-year')) {
+            document.querySelectorAll('.old-year').forEach(el => el.classList.add('show'));
+            if(dom.toggleOldYearsBtn){ dom.toggleOldYearsBtn.innerHTML = 'Hide Previous Years'; dom.toggleOldYearsBtn.classList.add('active'); }
+        }
+
+        if (!dom.startDateFilter.value && !dom.endDateFilter.value) {
+            state.filters.startDate = null;
+            state.filters.endDate = null;
+        }
+        try {
+            if (cachedTabData[targetPeriod]) {
+                applyDataAndRender(cachedTabData[targetPeriod], targetPeriod);
+                return;
+            }
+            const response = await fetch(`${WEB_APP_URL}?sheet=${encodeURIComponent(targetPeriod)}&v=${new Date().getTime()}`);
+            if (!response.ok) throw new Error(`Network error: ${response.statusText}`);
+
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+
+            cachedTabData[targetPeriod] = data;
+            applyDataAndRender(data, targetPeriod);
+        } catch (err) {
+            if (targetPeriod === activeRenderTarget) {
+                dom.loading.style.display = 'none';
+                dom.error.style.display = 'block';
+                dom.error.textContent = `Failed to load data for period ${targetPeriod}: ${err.message}`;
+                console.error(err);
+            }
+        }
+    };
+    // --- ATTACH EVENT LISTENERS ---
+    dom.periodTabs.forEach(tab => {
+        tab.addEventListener('click', (e) => {
+            const target = e.target.dataset.target;
+            window.location.hash = target;
+        });
+    });
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash.substring(1);
+        if (hash === 'upcoming') {
+            switchView('upcoming');
+        } else if (validPeriods.includes(hash)) {
+            if (currentPeriod !== hash) {
+                currentPeriod = hash;
+                dom.startDateFilter.value = '';
+                dom.endDateFilter.value = '';
+                initializePage(currentPeriod);
+            } else {
+                switchView('results');
+            }
+        } else {
+            switchView('results'); // Fallback to results if empty or invalid
+        }
+    });
+
+    // Toggle Button Logic
+    if (dom.toggleOldYearsBtn) {
+        dom.toggleOldYearsBtn.addEventListener('click', () => {
+            const oldYears = document.querySelectorAll('.old-year');
+            const isShowing = oldYears[0].classList.contains('show');
+            oldYears.forEach(el => el.classList.toggle('show'));
+            dom.toggleOldYearsBtn.innerHTML = isShowing ? 'View Previous Years' : 'Hide Previous Years';
+            dom.toggleOldYearsBtn.classList.toggle('active', !isShowing);
+        });
+    }
+    dom.startDateFilter.addEventListener('change', updateFiltersAndRender);
+    dom.endDateFilter.addEventListener('change', updateFiltersAndRender);
+    if (dom.searchInput) dom.searchInput.addEventListener('input', updateFiltersAndRender);
+    dom.filterToggleBtn.addEventListener('click', () => {
+        dom.filterSection.classList.toggle('filters-open');
+        const isOpen = dom.filterSection.classList.contains('filters-open');
+        dom.filterToggleBtn.innerHTML = isOpen ? 'Filters ▲' : 'Filters ▼';
+        dom.filterToggleBtn.classList.toggle('filters-open', isOpen);
+    });
+    const handleSegmentMouseOver = (event) => {
+        const segment = event.target.closest('.bar-segment, .previous-bar-segment, .rc-bar, .rc-prevseg');
+        if (!segment) return;
+
+        const tooltip = dom.dynamicTooltip;
+        tooltip.innerHTML = segment.dataset.tooltip;
+
+        const partyColor = segment.dataset.color;
+        tooltip.style.backgroundColor = partyColor;
+        tooltip.style.color = getTextColorForBackground(partyColor);
+
+        const segmentRect = segment.getBoundingClientRect();
+
+        tooltip.style.opacity = '0.01';
+        tooltip.style.transform = 'translateY(0)';
+        const tooltipRect = tooltip.getBoundingClientRect();
+
+        let topPos = segmentRect.top - tooltipRect.height - 8;
+        let leftPos = segmentRect.left + (segmentRect.width / 2) - (tooltipRect.width / 2);
+
+        if (leftPos < 10) leftPos = 10;
+        if (leftPos + tooltipRect.width > window.innerWidth - 10) {
+            leftPos = window.innerWidth - tooltipRect.width - 10;
+        }
+
+        tooltip.style.top = `${topPos}px`;
+        tooltip.style.left = `${leftPos}px`;
+
+        requestAnimationFrame(() => {
+            tooltip.style.opacity = '1';
+        });
+    };
+    const handleSegmentMouseOut = (event) => {
+        if (event.target.closest('.bar-segment, .previous-bar-segment, .rc-bar, .rc-prevseg')) {
+            dom.dynamicTooltip.style.opacity = '0';
+            dom.dynamicTooltip.style.transform = 'translateY(5px)';
+        }
+    };
+    dom.resultsDisplayArea.addEventListener('mouseover', handleSegmentMouseOver);
+    dom.resultsDisplayArea.addEventListener('mouseout', handleSegmentMouseOut);
+    const applyCols = (n) => {
+        dom.resultsDisplayArea.classList.toggle('cols-1', n === 1);
+        dom.upcomingDisplayArea.classList.toggle('cols-1', n === 1);
+        [dom.colToggle, dom.colToggleUp].forEach(t => { if (t) Array.from(t.children).forEach(b => b.classList.toggle('active', b.dataset.cols === String(n))); });
+        try { localStorage.setItem('rc_cols', n); } catch (e) {}
+    };
+    let initialCols = 2; try { const v = localStorage.getItem('rc_cols'); if (v === '1' || v === '2') initialCols = parseInt(v, 10); } catch (e) {}
+    applyCols(initialCols);
+    if (dom.colToggle) dom.colToggle.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) applyCols(parseInt(b.dataset.cols, 10)); });
+    if (dom.colToggleUp) dom.colToggleUp.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) applyCols(parseInt(b.dataset.cols, 10)); });
+    dom.upcomingDisplayArea.addEventListener('mouseover', handleSegmentMouseOver);
+    dom.upcomingDisplayArea.addEventListener('mouseout', handleSegmentMouseOut);
+
+    // Initial Load sequence
+    initializePage(currentPeriod);
+    if (initialHash === 'upcoming') {
+        switchView('upcoming');
+    }
+});
+</script>
+</body>
+</html>
