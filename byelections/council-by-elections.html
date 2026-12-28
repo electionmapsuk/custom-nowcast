@@ -169,13 +169,10 @@
         .wp-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0.7rem 0 0; font-size: 0.8rem; font-weight: 800; }
         .wp-links a { color: var(--accent); text-underline-offset: 3px; } .wp-links a[hidden] { display: none; }
         .wp-bars { display: grid; gap: 5px; }
-        .wp-row { display: grid; grid-template-columns: 42px 1fr 44px 52px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
-        .wp-row.wp-hd { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-align: right; }
-        .wp-row.wp-hd span:first-child { grid-column: 1 / 3; text-align: left; }
+        .wp-row { display: grid; grid-template-columns: 42px 1fr 44px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
         .wp-bar { height: 20px; background: var(--line2); border-radius: 5px; overflow: hidden; }
         .wp-bar i { display: block; height: 100%; border-radius: inherit; }
         .wp-row b { text-align: right; font-size: 0.86rem; font-weight: 800; }
-        .wp-row em { text-align: right; font-style: normal; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
         .wp-lead { margin: 0.75rem 0 0; font-size: 0.8rem; line-height: 1.5; color: #4b5563; }
         .wp-demo { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
         .wp-groups { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.15rem 1.75rem; }
@@ -537,14 +534,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const WP_PARTIES = ['LAB', 'CON', 'RFM', 'LDM', 'GRN', 'RES', 'SNP', 'PLC', 'IND'];
     // Ward share = constituency Nowcast share x the ward's lean, back to 100%; wards split between seats are weighted by adults.
     const wpEstimate = (ward) => {
-        const w = WP_PARTIES.map(() => 0), s = WP_PARTIES.map(() => 0), seats = [];
+        const w = WP_PARTIES.map(() => 0), seats = [];
         (ward.l || []).forEach(([code, wt, f]) => {
             const c = wpNow.seats[code]; if (!c) return;
             const q = c[2].map((v, i) => v * f[i]), t = q.reduce((a, b) => a + b, 0); if (!t) return;
-            q.forEach((v, i) => { w[i] += wt * v / t; s[i] += wt * c[2][i]; }); seats.push({ name: c[0], win: c[1], wt });
+            q.forEach((v, i) => { w[i] += wt * v / t; }); seats.push({ name: c[0], win: c[1], wt });
         });
-        const t = w.reduce((a, b) => a + b, 0), u = s.reduce((a, b) => a + b, 0);
-        return t ? { seats, rows: WP_PARTIES.map((p, i) => ({ p, v: 100 * w[i] / t, c: 100 * s[i] / u })).sort((a, b) => b.v - a.v) } : null;
+        const t = w.reduce((a, b) => a + b, 0);
+        return t ? { seats, rows: WP_PARTIES.map((p, i) => ({ p, v: 100 * w[i] / t })).sort((a, b) => b.v - a.v) } : null;
     };
     const WP_GROUPS = [
         ['Age (adults)', [['a16_29', '16–29', '18–29'], ['a30_44', '30–44'], ['a45_64', '45–64'], ['a65p', '65 and over']]],
@@ -552,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ['Housing', [['outright', 'Own outright'], ['mortgage', 'Mortgage or shared ownership'], ['social', 'Social rent'], ['private', 'Private rent']]],
         ['Education', [['deg', 'Degree or equivalent'], ['noqual', 'No qualifications']]],
         ['Work', [['prof', 'Higher managerial or professional'], ['routine', 'Routine or semi-routine']]],
-        ['Religion', [['christian', 'Christian'], ['norel', 'No religion'], ['muslim', 'Muslim'], ['hindu', 'Hindu', '', 2], ['sikh', 'Sikh', '', 2], ['jewish', 'Jewish', '', 2]]]   // last three only where at least 2%
+        ['Religion', null]
     ];
     const wpChip = (p) => { const i = partyInfo[p] || { color: '#6B7280' }; const t = (p === 'RFM' || p === 'LOC') ? '#FFFFFF' : getTextColorForBackground(i.color); return `<span class="rc-ab" style="background:${i.color};color:${t}">${p}</span>`; };
     const wpName = (p) => (p === 'IND' ? 'Independents/others' : (partyInfo[p] || {}).name || p);
@@ -570,15 +567,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const one = e.seats.length === 1, win = (s) => s.win === 'SPKR' ? 'the Speaker’s seat' : `Nowcast: ${wpName(s.win)}`;
         const where = one ? `Constituency: <b>${wpEsc(e.seats[0].name)}</b> (${win(e.seats[0])}).` : `Split between ${e.seats.map(s => `<b>${wpEsc(s.name)}</b> (${Math.round(100 * s.wt)}% of adults; ${win(s)})`).join(' and ')}.`;
         return `<h3>If there were a general election now</h3><p class="wp-sub">Ward estimate from the Nowcast of ${d}</p>
-            <div class="wp-bars"><div class="wp-row wp-hd"><span></span><span>Ward</span><span>${one ? 'Seat' : 'Seats'}</span></div>
-            ${rows.map(r => `<div class="wp-row" title="${wpName(r.p)}">${wpChip(r.p)}<div class="wp-bar"><i style="width:${(100 * r.v / max).toFixed(1)}%;background:${(partyInfo[r.p] || {}).color}"></i></div><b>${wpPct(r.v)}</b><em>${wpPct(r.c)}</em></div>`).join('')}</div>
+            <div class="wp-bars">${rows.map(r => `<div class="wp-row" title="${wpName(r.p)}">${wpChip(r.p)}<div class="wp-bar"><i style="width:${(100 * r.v / max).toFixed(1)}%;background:${(partyInfo[r.p] || {}).color}"></i></div><b>${wpPct(r.v)}</b></div>`).join('')}</div>
             <p class="wp-lead">${gap < 3 ? 'Too close to call in this ward.' : `${wpName(lead.p)} ahead by about ${gap} points in this ward.`} ${where}</p>`;
+    };
+    // Every religion on at least 1% gets its own row, largest first; the rest are added together as other religions.
+    const wpReligion = (d, A, F) => {
+        const get = (k) => { const i = F.indexOf(k); return d[i] == null ? null : [d[i], A[i]]; }, rows = [], other = [0, 0];
+        [['christian', 'Christian'], ['muslim', 'Muslim'], ['hindu', 'Hindu'], ['sikh', 'Sikh'], ['jewish', 'Jewish'], ['buddhist', 'Buddhist'], ['othrel', null]].forEach(([k, l]) => {
+            const x = get(k); if (!x) return;
+            if (l && x[0] >= 1) rows.push([l, ...x]); else { other[0] += x[0]; other[1] += x[1]; }
+        });
+        rows.push(['No religion', ...get('norel')]); rows.sort((a, b) => b[1] - a[1]);
+        return [...rows, ['Other religions', ...other], ['Not stated', ...get('notstated')]];
     };
     const wpDemographics = (ward, scot) => {
         if (!ward.d) return '<section class="wp-demo"><h3>Who lives here</h3><p class="wp-sub">No census figures for this ward.</p></section>';
         const F = wpIndex.fields, A = wpIndex.avg[scot ? 'S' : 'EW'], area = scot ? 'Scotland' : 'England and Wales';
         return `<section class="wp-demo"><h3>Who lives here</h3><p class="wp-sub">${scot ? '2022' : '2021'} census, about ${ward.a.toLocaleString('en-GB')} ${scot ? 'residents' : 'people aged 16 and over'}. The black line on each bar is the ${area} average.</p><div class="wp-groups">
-            ${WP_GROUPS.map(([h, items]) => `<div><h4>${h}</h4>${items.filter(([k, , , min]) => ward.d[F.indexOf(k)] != null && ward.d[F.indexOf(k)] >= (min || 0)).map(([k, l, sl]) => { const i = F.indexOf(k), v = ward.d[i], a = A[i]; return `<div class="wp-d" title="${area} average: ${a.toFixed(1)}%"><span>${scot && sl ? sl : l}</span><b>${v.toFixed(v < 10 ? 1 : 0)}%</b><div><i style="width:${Math.min(100, v)}%"></i><u style="left:${a}%"></u></div></div>`; }).join('')}</div>`).join('')}</div></section>`;
+            ${WP_GROUPS.map(([h, items]) => `<div><h4>${h}</h4>${(items ? items.map(([k, l, sl]) => [scot && sl ? sl : l, ward.d[F.indexOf(k)], A[F.indexOf(k)]]) : wpReligion(ward.d, A, F)).map(([l, v, a]) => `<div class="wp-d" title="${area} average: ${a.toFixed(1)}%"><span>${l}</span><b>${v.toFixed(v < 10 ? 1 : 0)}%</b><div><i style="width:${Math.min(100, v)}%"></i><u style="left:${a}%"></u></div></div>`).join('')}</div>`).join('')}</div></section>`;
     };
     const wpDark = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
     // Same look as the council dashboard: wards filled by their councillors' parties, one stripe per seat.
@@ -617,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
         wpFrame(w.n, S.name + (g.startsWith('E10') ? ' County Council division' : ''), `<div class="wp-top"><div><div class="wp-map" id="wp-map" role="group" aria-label="Map of ${wpEsc(S.name)} with ${wpEsc(w.n)} outlined"></div>
             <div class="wp-cllrs" id="wp-cllrs"></div>
             <p class="wp-links"><a id="wp-dash" hidden target="_blank" rel="noopener">See ${wpEsc(S.name)} in the council dashboard</a><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${w.x[0]}&amp;mlon=${w.x[1]}#map=14/${w.x[0]}/${w.x[1]}">Street map</a></p></div><div>${wpGeneral(w)}</div></div>${wpDemographics(w, scot)}
-            <p class="wp-note">The general election figures are a model estimate, not a poll: the constituency Nowcast is shared out between its wards using local election results and the census. On 211 Greater Manchester wards at the 2026 mayoral election, sharing out the actual constituency results this way was about 2 points out per party. Everything here is for today’s ward boundaries, which may differ from those used at an older by-election. Select another ward on the map to see its profile. Boundaries and census: ONS and National Records of Scotland. Councillors: Open Council Data UK.</p>`);
+            <p class="wp-note">The general election figures are a model estimate, not a poll: the constituency Nowcast is shared out between its wards using local election results and the census. There are no official general election results by ward to check against. Used to split 98 areas of England into their 407 constituencies at the 2024 general election, the same method was about 2 points out per party. Everything here is for today’s ward boundaries, which may differ from those used at an older by-election. Select another ward on the map to see its profile. Boundaries and census: ONS and National Records of Scotland. Councillors: Open Council Data UK.</p>`);
         wpDialog.scrollTop = 0; wpDrawMap(g, id);
         Promise.all([wpJson('councils.json'), wpJson(`members/${g}.json`)]).then(([c, m]) => { if (tok === wpToken) wpDrawMap(g, id, m, c.councils.find(x => x.gss === g), c.parties); }).catch(e => console.warn('Councillor data not available', e));
     };
@@ -625,7 +631,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tok = ++wpToken; wpFrame(wardName, council, '<p class="wp-msg">Loading ward profile…</p>');
         if (!wpDialog.open) { wpDialog.showModal(); document.documentElement.style.overflow = 'hidden'; }
         try {
-            await Promise.all([wpLoad('_index.js'), wpLoad('_nowcast.js', true)]);
+            await Promise.all([wpLoad('index.js'), wpLoad('nowcast.js', true)]);
             const g = wpCouncil(council, wpIndex.names); if (g) await wpLoad(g + '.js');
             if (tok !== wpToken) return;
             const id = g && wpWard(wardName, wpShards[g].wards);
