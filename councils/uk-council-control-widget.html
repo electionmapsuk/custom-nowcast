@@ -934,6 +934,14 @@
     pvHeads();
     buildTiles(); buildNatBar(); buildFoot(); panelDefault(); wire(); drawMaps(); buildLegend(); buildTable();
     if(EV && SHOW_METERS) buildBattlegrounds();
+    openFromLink();
+  }
+  // ?council=<GSS code>&ward=<ward code>: open on that council's wards, with the
+  // ward's card pinned (used by the ward profiles on the council by-elections page)
+  function openFromLink(){
+    var q = function(k){ var x = new RegExp('[?&]' + k + '=([^&#]+)').exec(location.search); return x ? decodeURIComponent(x[1]) : ''; };
+    var gss = q('council');
+    if(gss && byGss[gss]) gotoCouncil(gss, q('ward') || null);
   }
 
   // ------------------------------------------------------- battleground snake --
