@@ -557,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const wpDialog = document.createElement('dialog'); wpDialog.className = 'wp-dialog'; wpDialog.setAttribute('aria-labelledby', 'wp-title'); document.body.appendChild(wpDialog);
     wpDialog.addEventListener('click', (e) => { if (e.target === wpDialog || e.target.closest('.wp-close')) wpDialog.close(); });
-    wpDialog.addEventListener('close', () => { wpToken++; document.documentElement.style.overflow = ''; });
+    wpDialog.addEventListener('close', () => { if (wpDialog.open) return; wpToken++; document.documentElement.style.overflow = ''; });
     const wpFrame = (title, sub, body) => { wpDialog.innerHTML = `<div class="wp-head"><div><h2 id="wp-title">${wpEsc(title)}</h2><p>${wpEsc(sub)}</p></div><button type="button" class="wp-close" aria-label="Close">&times;</button></div><div class="wp-body">${body}</div>`; };
 
     const wpGeneral = (ward) => {
