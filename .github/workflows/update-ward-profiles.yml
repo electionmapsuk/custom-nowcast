@@ -1,0 +1,52 @@
+name: Update by-election ward profiles
+
+# Keeps the general election estimates on the council by-elections page in step
+# with the published LE2027 projection and the published Nowcast page.
+on:
+  push:
+    branches: [main]
+    paths:
+      - councils/data/projection-wards-2027.json
+      - electionmaps_nowcast.standalone.html
+      - byelections/build/update_ward_profiles.py
+      - byelections/build/lean_base.json.gz
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ward-profiles
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install numpy
+      - name: Rebuild the ward estimates
+        run: python byelections/build/update_ward_profiles.py
+      - name: Commit changes
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add byelections/ward-data byelections/build/published_state.json
+          if git diff --cached --quiet; then
+            echo "Ward profiles already up to date."
+            exit 0
+          fi
+          git commit -m "Ward profiles update $(date -u +%Y-%m-%d)"
+          # The council data job can push while this one runs; take its commits first.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
