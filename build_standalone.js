@@ -25,8 +25,10 @@ const path=require('path');
 const dataScript=`<script>window.__NOWCAST_DATA__={seats:${seats},config_data:${config},central:${central},fixed:${fixed}};</script>`;
 const geoScript = geo ? `<script>window.__GEO__=${geo};</script>` : '';
 const hexScript = hex ? `<script>window.__HEX__=${hex};</script>` : '';
+let hist=''; try{ hist=fs.readFileSync('build/data/history.json','utf8'); }catch(e){ console.log('(no history.json - timeline hidden)'); }
+const histScript = hist ? `<script>window.__HISTORY__=${hist};</script>` : '';
 const cmcScript = cmc ? `<script>window.__CENTRAL_MC__=${cmc};</script>` : '';
 const inlineBundle=`<script id="nowcast-engine-src">\n${bundle}\n</script>`;
-const out=html.replace('<script src="build/nowcast.browser.js"></script>', dataScript+'\n'+logoTag+'\n'+geoScript+'\n'+hexScript+'\n'+cmcScript+'\n'+inlineBundle);
+const out=html.replace('<script src="build/nowcast.browser.js"></script>', dataScript+'\n'+logoTag+'\n'+geoScript+'\n'+hexScript+'\n'+cmcScript+'\n'+histScript+'\n'+inlineBundle);
 fs.writeFileSync('electionmaps_nowcast.standalone.html', out);
 console.log('standalone written:', (out.length/1024).toFixed(0)+'KB');

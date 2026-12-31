@@ -21,14 +21,14 @@
   body.custom .modepill{background:var(--purple); color:#fff;}
   .custombanner{display:none; background:var(--purple-bg); border:1px solid #ddd0ff; color:#5b21b6; font-weight:600; font-size:.85rem; padding:10px 14px; border-radius:12px; margin-bottom:18px;}
   body.custom .custombanner{display:block;}
-  .grid{display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:24px; align-items:stretch;}
+  .grid{display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:24px 10px; align-items:stretch;}
   .grid>*{min-width:0;}
   .leftcol,.controls-panel,.fullspan{min-width:0;}
   @media(max-width:880px){ .grid{grid-template-columns:1fr;} }
   .leftcol{display:flex; flex-direction:column;}
   .leftcol #map-container{flex:1;}
   .fullspan{grid-column:1 / -1;}
-  .r2grid{display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:10px 24px; align-items:stretch; margin-top:-20px;}
+  .r2grid{display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:10px; align-items:stretch; margin-top:-20px;}
   .r2grid #map-container{grid-column:1;} .r2grid .slidersbox{grid-column:2;} .r2grid .mapcredit{grid-column:1;}
   /* right of the map: the projected vote share in the central projection; the sliders in custom
      mode, when the vote share block drops below the map and runs full width */
@@ -45,9 +45,9 @@
     .r2grid .insetbox{display:block; grid-column:2; grid-row:2;}
     .r2grid .vsbox, .r2grid .slidersbox{grid-column:3;}
     body.custom .r2grid .vsbox{grid-column:1 / -1;}
-    /* map = Geographic + Hex buttons (incl. the 8px gap); insets sit under Download PNG */
-    .r2grid, body:not(.custom) .r2grid{grid-template-columns:calc((100% - 320px) * 2 / 3 - 8px / 3) minmax(0,1fr) 296px;}
-    .r2grid .insetbox{margin-left:-16px; contain:size;}
+    /* map = Geographic + Hex buttons (incl. the 10px gap); insets sit under Download PNG */
+    .r2grid, body:not(.custom) .r2grid{grid-template-columns:calc((100% - 326px) * 2 / 3 + 10px) minmax(0,1fr) 296px;}
+    .r2grid .insetbox{contain:size;}
     body.hexmap .r2grid .insetbox{display:none;} body.hexmap .r2grid #map-container{grid-column:1 / 3;}   /* hex map: no insets, map takes their space */   /* likewise: the insets svg must not push the row taller */
     .r2grid #map-container{height:auto; min-height:650px; align-self:stretch; contain:size;}
     /* the row is always exactly the map's 650px: nothing beside it may push it taller, so switching
@@ -97,7 +97,7 @@
   @media(max-width:480px){ .totstrip.vsstrip, body.custom .totstrip.vsstrip{grid-template-columns:repeat(2,minmax(0,1fr));} }
   /* tablets, central projection: the vote share stays beside the map (narrower column, cards fill its height) */
   @media(min-width:641px) and (max-width:880px){
-    body:not(.custom) .r2grid{grid-template-columns:minmax(0,1fr) 210px; column-gap:16px;}
+    body:not(.custom) .r2grid{grid-template-columns:minmax(0,1fr) 210px;}
     body:not(.custom) .r2grid #map-container{grid-column:1 !important;}
     body:not(.custom) .r2grid .vsbox{grid-column:2 !important; order:1 !important; contain:size; overflow:hidden; padding:14px;}
     body:not(.custom) .vsbox h2{margin-bottom:10px;}
@@ -108,7 +108,7 @@
   /* tablets, User Input: the sliders take the vote share's place beside the map (compacted to the
      map's height); the vote share drops below, full width */
   @media(min-width:641px) and (max-width:880px){
-    body.custom .r2grid{grid-template-columns:minmax(0,1fr) 210px; column-gap:16px;}   /* same width as the vote share column */
+    body.custom .r2grid{grid-template-columns:minmax(0,1fr) 210px;}   /* same width as the vote share column */
     body.custom .r2grid #map-container{grid-column:1 !important;}
     body.custom .r2grid .slidersbox{grid-column:2 !important; order:1 !important; contain:size; overflow:auto; padding:12px 14px;}
     body.custom .r2grid .vsbox{grid-column:1 / -1 !important;}
@@ -125,7 +125,7 @@
     body.custom .slidersbox .total-line{margin-top:4px; padding-top:6px; font-size:.74rem;}
     body.custom .slidersbox .group-label{margin:8px 0 6px; padding-top:8px;}
   }
-  .topctrls{grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) 296px; column-gap:24px; row-gap:10px; align-items:start;}
+  .topctrls{grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:10px; align-items:start;}
   .topctrls > *{margin:0; min-width:0;}
   @media(min-width:881px){ .topctrls .modegrp #share{order:-1;} }   /* wide screens: Share on top, Switch to User Input below */
   /* wide screens: the two buttons sit on the same grid rows as the search box and the map-type buttons
@@ -142,7 +142,7 @@
   .topctrls .section-h{grid-column:1; grid-row:1;}
   .topctrls .mapmodes{grid-column:1; grid-row:2;}
   .topctrls .mapsearch{grid-column:1; grid-row:3;}
-  .topctrls .mapgrp{grid-column:1; grid-row:4; align-self:end; display:flex; gap:8px; min-width:0;}
+  .topctrls .mapgrp{grid-column:1; grid-row:4; align-self:end; display:flex; gap:10px; min-width:0;}
   .topctrls .modegrp{grid-column:2; grid-row:3 / 5; align-self:stretch; display:flex; flex-direction:column; gap:8px; min-width:0;}
   .topctrls .mapgrp button, .topctrls .modegrp button{flex:1 1 0; min-width:0; padding:8px 10px; border-radius:7px; font-weight:700; font-size:.78rem; font-family:inherit; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; justify-content:center; text-align:center;}
   @media(max-width:880px){ .r2grid{margin-top:18px;} .topctrls .mapgrp{grid-row:auto;} .topctrls .modegrp{grid-row:auto; order:-1; flex-direction:row; margin-bottom:4px;} }
@@ -338,11 +338,78 @@
   img,svg{max-width:100%;}
   .table-wrap{-webkit-overflow-scrolling:touch;}
   @media(max-width:480px){ .totstrip{grid-template-columns:repeat(2,minmax(0,1fr));} #map-container{height:483px;min-height:483px;} .wrap{padding:14px 10px 50px;} }
+
+  /* ---- timeline of published nowcasts: stacked seats chart along the bottom of the map ---- */
+  .panel.tl{padding:12px 14px 10px; min-width:0;}
+  .r2grid .tl{grid-column:1 / -1; grid-row:3;} body:not(.custom) .r2grid .mapcredit{grid-row:4;}
+  body.custom .tl{display:none !important;}
+  .tl-top{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .tl-date{font-size:1.05rem; font-weight:900; letter-spacing:-.02em; margin-right:auto; line-height:1.25;}
+  .tl-date small{display:block; font-size:.72rem; font-weight:600; color:var(--muted); letter-spacing:0;}
+  .tl .btn{flex:none; min-width:0; padding:7px 12px; font-size:.78rem;} .tl .btn:disabled{opacity:.4; cursor:default;}
+  .tl-scroll{position:relative; overflow-x:auto; overflow-y:hidden; border-radius:6px; cursor:pointer; -webkit-overflow-scrolling:touch; scrollbar-width:thin;}
+  .tl-scroll.drag{cursor:grabbing; user-select:none; -webkit-user-select:none;}
+  .tl-scroll:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .tl-scroll svg{display:block; max-width:none;}
+  .tl-scroll text{font-family:inherit; font-size:10.5px; font-weight:700; fill:var(--muted);}
+  @media(max-width:880px){ .r2grid .tl{order:1; grid-column:1 / -1 !important;} }
+  @media(max-width:480px){ .tl-top{flex-wrap:wrap;} .tl-date{flex-basis:100%;} .tl .btn{flex:1;} }
+  body.hist-nosh #mapmodes .mmb[data-m="margin"]{opacity:.4; pointer-events:none;}
+  body.hist .modepill{background:var(--ink); color:#fff;}
+
+  /* ---- Senate tab ---- */
+  .viewtabs{display:flex; gap:8px; flex-wrap:wrap;}
+  .viewtabs .mmb{font-size:.85rem; padding:8px 16px;}
+  #senate{display:none;}
+  body.senate-view #app{display:none !important;}
+  body.senate-view #senate{display:block;}
+  #sen-bar .majmark::after{content:'201';}
+  .sen-rules{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .sen-rules div{background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 10px;}
+  .sen-rules b{display:block; font-size:1.35rem; font-weight:900; line-height:1.1;}
+  .sen-rules span{font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .senmap{position:relative; width:100%; height:650px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .senmap svg{display:block; width:100%; height:100%;}
+  .senmap .srg{fill:#e5e7eb; stroke:none;}
+  .senmap .srgb{fill:none; stroke:#fff; stroke-width:1.3px; stroke-linejoin:round; pointer-events:none;}
+  .senmap .sdot{stroke:#fff; stroke-width:.8px;}
+  .senmap .slbl{font-size:11px; font-weight:800; fill:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .sen-note{font-size:.72rem; color:var(--faint); line-height:1.5;}
+  #sen-tbl td,#sen-tbl th{text-align:center; white-space:nowrap;}
+  #sen-tbl td:first-child,#sen-tbl th:first-child{text-align:left; color:var(--ink); font-weight:700;}
+  #sen-tbl td .sv{display:block; font-size:.64rem; color:var(--faint); font-weight:600;}
+  #sen-tbl td.won b{font-size:.9rem; color:var(--ink);}
+  #sen-tbl tr.tot td{font-weight:900; color:var(--ink); border-top:2px solid var(--line);}
+  .scoal{display:grid; grid-template-columns:minmax(150px,230px) minmax(0,1fr) 120px; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line2);}
+  .scoal:last-child{border-bottom:none;}
+  .scoal-h{font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:800; margin:14px 0 0;} .scoal-h:first-child{margin-top:0;}
+  .scoal .cp-chips{display:flex; flex-wrap:wrap; gap:4px;}
+  .scoal .cp-chips span{font-size:.68rem; font-weight:800; padding:2px 7px; border-radius:5px;}
+  .scoal .cbar{position:relative; height:18px; border-radius:5px; background:var(--line2); display:flex; overflow:visible;}
+  .scoal .cbar div.s{height:100%;} .scoal .cbar div.s:first-child{border-radius:5px 0 0 5px;}
+  .scoal .cbar .mk{position:absolute; left:50.25%; top:-4px; bottom:-4px; width:2px; background:#15171a;}
+  .scoal .cres{text-align:right; font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.2;}
+  .scoal .cres b{display:block; font-size:1.15rem; font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .scoal .cres.ok{color:#16a34a;}
+  @media(max-width:600px){ .scoal{grid-template-columns:1fr 90px;} .scoal .cbar{grid-column:1 / -1; grid-row:2;} }
+  .sen-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px;}
+  .senarch{display:flex; flex-direction:column; justify-content:center; padding:20px;}
+  .senarch svg{height:auto;}
+  .senarch .alab{font-size:22px; font-weight:900; fill:var(--ink);} .senarch .asub{font-size:10px; font-weight:700; fill:var(--faint); text-transform:uppercase; letter-spacing:.08em;}
+  .sen-leg{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 16px; margin-top:18px; font-size:.78rem;}
+  .sen-leg div{display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:600;}
+  .sen-leg i{width:11px; height:11px; border-radius:50%; flex:none;} .sen-leg b{margin-left:auto; color:var(--ink); font-variant-numeric:tabular-nums;}
+  @media(max-width:860px){ .sen-two{grid-template-columns:1fr;} .senarch{height:auto;} }
+  @media(max-width:600px){ .senmap{height:546px;} .senarch{height:auto;} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="masthead" style="justify-content:flex-end;">
+  <div class="masthead">
+    <div class="viewtabs" role="tablist" aria-label="Chamber">
+      <button class="mmb active" data-view="commons" role="tab">House of Commons</button>
+      <button class="mmb" data-view="senate" role="tab">Senate</button>
+    </div>
     <span class="modepill" id="modepill">Central projection</span>
   </div>
 
@@ -390,6 +457,17 @@
         <div class="totstrip vsstrip" id="vsstrip"></div>
       </div>
 
+      <div class="panel tl" id="tl" style="display:none;">
+        <div class="tl-top">
+          <div class="tl-date" aria-live="polite"><span id="tl-date"></span><small id="tl-sub"></small></div>
+          <button class="btn" id="tl-prev" aria-label="Previous nowcast">Prev</button>
+          <button class="btn" id="tl-play">Play</button>
+          <button class="btn" id="tl-next" aria-label="Next nowcast">Next</button>
+          <button class="btn" id="tl-latest">Current</button>
+        </div>
+        <div class="tl-scroll" id="tl-plot" tabindex="0" role="slider" aria-label="Nowcast date. Projected seats by party over time."></div>
+      </div>
+
       <div class="panel slidersbox">
         <h2>Custom scenario</h2>
         <div id="sliders"></div>
@@ -418,6 +496,37 @@
       <div style="margin-top:12px;"><button class="btn" id="dl-csv" style="flex:none; padding:9px 18px;">Download CSV</button></div>
     </div>
   </div>
+
+  <div id="senate">
+    <div class="grid">
+      <div class="panel">
+        <div class="headline" aria-live="polite"><span class="big" id="sen-hl">&mdash;</span><span class="maj" id="sen-maj"></span></div>
+        <div class="seatbar" id="sen-bar"><div class="majmark"></div></div>
+        <div class="totstrip" id="sen-tot"></div>
+      </div>
+      <div class="panel mc">
+        <h3>How the Senate is elected</h3>
+        <div class="sen-rules">
+          <div><b>400</b><span>seats</span></div>
+          <div><b>12</b><span>regions</span></div>
+          <div><b>5%</b><span>regional threshold</span></div>
+          <div><b>201</b><span>for a majority</span></div>
+        </div>
+        <div class="mc-sub" style="font-size:.8rem;">Closed party lists, seats allocated by d&rsquo;Hondt in each region. Regions get seats in proportion to population.</div>
+      </div>
+      <div class="fullspan">
+        <div class="sen-two">
+          <div><div class="section-h" style="margin-top:8px;">Senate map &middot; one dot per seat</div><div id="sen-map" class="senmap"></div></div>
+          <div><div class="section-h" style="margin-top:8px;">Senate chamber</div><div id="sen-arch" class="senmap senarch"></div></div>
+        </div>
+        <div class="sen-note" id="sen-note" style="margin-top:10px;"></div>
+        <div class="section-h" style="margin-top:36px;">Potential coalitions</div>
+        <div class="panel" id="sen-coal" style="margin-top:0;"></div>
+        <div class="section-h" style="margin-top:36px;">Seats by region</div>
+        <div class="table-wrap" style="display:block; max-height:none;"><table id="sen-tbl"></table></div>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="tip"></div>
 
@@ -443,6 +552,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   var ENGINE=null, CENTRAL=null, GE2024IN=null, NIFIXED=[], SEATBASE={};
   var results=null, byName={}, byCode={}, geo=null, mode='central';
+  var HIST=null, HI=-1, LIVE=null, tlTimer=null, TLX=null;   // timeline state (see 'timeline' below)
   var mapG=null, mapDrawn=false, pinned=null, raf=null, mapMode='proj';
   var mapSvg=null, mapPath=null, mapZoom=null, mapFeat={};
   var coalSel={}; var CENTRAL_GBTOTAL=0; var COLBYID={};
@@ -463,18 +573,94 @@ document.addEventListener('DOMContentLoaded', function(){
     for(var id in URLP){ if(p.has(URLP[id])){ hasC=true; var el=$(id); if(el) el.value=p.get(URLP[id]); var n=$('n_'+id); if(n)n.value=fmtPct(el.value);} }
     if(hasC) setMode('custom');
     recompute();
+    setTimeout(function(){ histInit(hasC?null:p.get('date')); },0);   // after the rest of the script has run
   }
   if(window.__NOWCAST_DATA__){ var d=window.__NOWCAST_DATA__; start(d.seats,d.config_data,d.central,d.fixed); }
   else {
-    Promise.all([fetch(DATA_BASE+'seats.json').then(r=>r.json()),fetch(DATA_BASE+'config_data.json').then(r=>r.json()),fetch(DATA_BASE+'central.json').then(r=>r.json()),fetch(DATA_BASE+'fixed_seats.json').then(r=>r.json()).catch(function(){return [];}),fetch(DATA_BASE+'central_mc.json').then(r=>r.json()).catch(function(){return null;})])
-      .then(function(a){ if(a[4]) precompMC=a[4]; start(a[0],a[1],a[2],a[3]); })
+    Promise.all([fetch(DATA_BASE+'seats.json').then(r=>r.json()),fetch(DATA_BASE+'config_data.json').then(r=>r.json()),fetch(DATA_BASE+'central.json').then(r=>r.json()),fetch(DATA_BASE+'fixed_seats.json').then(r=>r.json()).catch(function(){return [];}),fetch(DATA_BASE+'central_mc.json').then(r=>r.json()).catch(function(){return null;}),fetch(DATA_BASE+'history.json').then(r=>r.json()).catch(function(){return null;})])
+      .then(function(a){ if(a[4]) precompMC=a[4]; if(a[5]) window.__HISTORY__=a[5]; start(a[0],a[1],a[2],a[3]); })
       .catch(function(e){ loading.textContent='Could not load data ('+e+').'; });
   }
-  if(window.__GEO__){ geo=window.__GEO__; maybeDrawMap(); }
+  if(window.__GEO__){ geo=window.__GEO__; setTimeout(maybeDrawMap,0); }
   else { d3.json(GEOJSON_URL).then(function(g){ geo=g; maybeDrawMap(); }).catch(function(e){ console.error('map boundaries unavailable (expected on file://):',e); }); }
 
+  // ---- timeline: every PUBLISHED nowcast, exactly as published (build/data/history.json) ----
+  // HI = index of the past nowcast on screen, or -1 for the live page. LIVE keeps the live seat results meanwhile.
+  // The chart is 100% stacked seats (no Sinn Fein, who don't sit), so the dashed line is 326 of the seats shown.
+  var TL_STACK=['LAB','GRN','SDLP','PLC','SNP','LDM','ALL','WPB','MIN','IND','SPKR','UUP','CON','DUP','TUV','RFM','RES'],
+      TL_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], TL_PX=2.1, TL_H=170;   // px per day, plot height
+  function tlDay(d){ return Math.round(Date.parse(d+'T00:00:00Z')/864e5); }
+  function tlFmt(d){ var a=d.split('-'); return (+a[2])+' '+TL_MON[a[1]-1]+' '+a[0]; }
+  function histNI(e){ var row=HIST.ni[e.n]; return HIST.nicodes.map(function(c,k){ return [c,row[k]]; }); }
+  function histTotals(i){ var e=HIST.snaps[i]; if(e._t) return e._t; var t={};
+    for(var k=0;k<e.w.length;k++){ var w=HIST.winners[parseInt(e.w[k],36)]; t[w]=(t[w]||0)+1; }
+    histNI(e).forEach(function(x){ t[x[1]]=(t[x[1]]||0)+1; });
+    return (e._t=t); }
+  function histResults(i){ var e=HIST.snaps[i], by={}, np=HIST.parties.length; LIVE.forEach(function(r){ by[r.code]=r; });
+    return HIST.codes.map(function(c,k){ var b=by[c]||{}, sh={}; if(e.s) HIST.parties.forEach(function(p,j){ var o=2*(k*np+j); sh[p]=parseInt(e.s.substr(o,2),36)/1000; });
+      return {seatName:b.seatName||c, code:c, winner:HIST.winners[parseInt(e.w[k],36)], minType:'MIN', winner2024:b.winner2024, winner2019:b.winner2019, mp:b.mp, shares:sh, nosh:!e.s}; }); }
+  function histInit(date){ HIST=window.__HISTORY__||null; if(!HIST||!HIST.snaps||!HIST.snaps.length||!$('tl')){ HIST=null; return; }
+    var S=HIST.snaps;
+    if(mode!=='custom') $('tl').style.display='';
+    $('tl-prev').addEventListener('click',function(){ tlStop(); tlStep(-1); }); $('tl-next').addEventListener('click',function(){ tlStop(); tlStep(1); });
+    $('tl-latest').addEventListener('click',function(){ tlStop(); histGo(-1); });
+    $('tl-play').addEventListener('click',function(){ if(tlTimer){ tlStop(); return; } if(HI<0) histGo(0); $('tl-play').textContent='Pause'; tlTimer=setInterval(function(){ tlStep(1); if(HI<0) tlStop(); },900); });
+    // click = nearest nowcast; drag (mouse) or swipe (touch) = pan
+    var pl=$('tl-plot'), dn=null, moved=false, dayAt=function(e){ return TLX.inv(e.clientX-pl.getBoundingClientRect().left+pl.scrollLeft); };
+    pl.addEventListener('pointerdown',function(e){ if(e.button) return; moved=false; dn={x:e.clientX,s:pl.scrollLeft,m:e.pointerType==='mouse'}; });
+    window.addEventListener('pointermove',function(e){ if(!dn||!dn.m) return; if(Math.abs(e.clientX-dn.x)>4){ moved=true; pl.classList.add('drag'); } if(moved) pl.scrollLeft=dn.s-(e.clientX-dn.x); });
+    window.addEventListener('pointerup',function(){ dn=null; pl.classList.remove('drag'); });
+    pl.addEventListener('click',function(e){ if(moved||!TLX) return; tlStop(); histGo(tlNearest(dayAt(e))); });
+    pl.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'&&!dn&&TLX) tlHover(tlNearest(dayAt(e))); });
+    pl.addEventListener('pointerleave',function(){ tlHover(null); });
+    pl.addEventListener('keydown',function(e){ var k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+      if(k){ e.preventDefault(); tlStop(); tlStep(k); } else if(e.key==='Home'||e.key==='End'){ e.preventDefault(); tlStop(); histGo(e.key==='Home'?0:-1); } });
+    if(window.ResizeObserver){ var lw=0; new ResizeObserver(function(){ if(pl.clientWidth&&pl.clientWidth!==lw){ lw=pl.clientWidth; tlDraw(); } }).observe(pl); }
+    tlDraw();
+    if(date) S.forEach(function(e,i){ if(e.d===date) histGo(i); }); }
+  function tlStop(){ if(tlTimer){ clearInterval(tlTimer); tlTimer=null; } $('tl-play').textContent='Play'; }
+  function tlStep(k){ var n=HIST.snaps.length, i=(HI<0?n:HI)+k; histGo(i>=n?-1:Math.max(0,i)); }
+  function tlNearest(day){ var b=0, bd=1/0; HIST.snaps.forEach(function(e,i){ var d=Math.abs(tlDay(e.d)-day); if(d<bd){ bd=d; b=i; } }); return b; }
+  function histGo(i){ if(!HIST||mode==='custom'||i===HI) return;
+    if(HI<0) LIVE=results; HI=i; pinned=null; tip.style.display='none'; if(mapG) mapG.selectAll('.cp').classed('pinned',false);
+    var e=i>=0?HIST.snaps[i]:null; document.body.classList.toggle('hist',!!e); document.body.classList.toggle('hist-nosh',!!e&&!e.s);
+    tlPaint(true);
+    if(!e){ $('modepill').textContent='Central projection'; recompute(); return; }
+    mcSeq++; mcRanges=null; mcSeatWin=null;
+    results=histResults(i); byName={}; byCode={}; results.forEach(function(s){ byName[norm(s.seatName)]=s; byCode[s.code]=s; });
+    var nw={}; histNI(e).forEach(function(x){ nw[x[0]]=x[1]; });
+    NIFIXED.forEach(function(s){ byName[norm(s.name)]={seatName:s.name,code:s.code,winner:nw[s.code]||s.winner,winner2024:s.w24,winner2019:s.w19,mp:s.mp,shares:{},a24:s.a24||null,minType:'MIN',fixed:true,nosh:true}; });
+    var t=histTotals(i); renderTotals(t); renderVoteShare(); maybeDrawMap(); buildCoalition(t); if(tableBuilt) buildTable();
+    $('modepill').textContent=e.ge?'2024 general election':'Published '+tlFmt(e.d);
+    $('mc-sims').textContent=''; $('mc-list').innerHTML='';
+    $('mc-headline').innerHTML='<div class="mc-sub">Odds are only shown for the current projection.</div>'+(e.p?'<div class="mc-sub"><a href="https://x.com/electionmapsuk/status/'+e.p+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">See the original post</a></div>':''); }
+  function tlPaint(scroll){ if(!HIST) return; var e=HI>=0?HIST.snaps[HI]:null, pl=$('tl-plot');
+    pl.setAttribute('aria-valuemin',0); pl.setAttribute('aria-valuemax',HIST.snaps.length); pl.setAttribute('aria-valuenow',HI<0?HIST.snaps.length:HI); pl.setAttribute('aria-valuetext',e?tlFmt(e.d):'Current projection');
+    $('tl-date').textContent=e?tlFmt(e.d):'Current projection';
+    $('tl-sub').textContent=!e?'Click the chart to see a past nowcast':e.ge?'General election result':'As published at the time';
+    $('tl-prev').disabled=HI===0; $('tl-next').disabled=HI<0; $('tl-latest').disabled=HI<0;
+    var c=$('tl-cur'); if(!c||!TLX) return; c.style.display=e?'':'none'; var x=e?TLX.x(tlDay(e.d)):TLX.W; c.setAttribute('transform','translate('+x.toFixed(1)+',0)');
+    if(scroll&&(x<pl.scrollLeft+40||x>pl.scrollLeft+pl.clientWidth-40)) pl.scrollLeft=x-pl.clientWidth/2; }
+  function tlHover(i){ var g=$('tl-hov'); if(!g||!TLX) return; if(i===null||i===HI){ g.style.display='none'; return; }
+    var d=HIST.snaps[i].d, x=TLX.x(tlDay(d)), w=74, tx=Math.max(2,Math.min(TLX.W-w-2,x-w/2)); g.style.display='';
+    g.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+TL_H+'" stroke="#fff" stroke-width="1.5"/><rect x="'+tx+'" y="6" width="'+w+'" height="18" rx="4" fill="#15171a"/><text x="'+(tx+w/2)+'" y="19" text-anchor="middle" style="fill:#fff">'+tlFmt(d)+'</text>'; }
+  function tlDraw(){ if(!HIST||mode==='custom') return; var pl=$('tl-plot'), cw=pl.clientWidth; if(!cw) return; var S=HIST.snaps, d0=tlDay(S[0].d), d1=tlDay(S[S.length-1].d);   // published nowcasts only: the live projection is not plotted
+    var first=!TLX, W=Math.max(cw,Math.round((d1-d0)*TL_PX)), H=cw<520?140:170, pad=6; TL_H=H;
+    var X=function(d){ return pad+(W-2*pad)*(d-d0)/(d1-d0); }; TLX={W:W, x:X, inv:function(px){ return d0+(d1-d0)*(px-pad)/(W-2*pad); }};
+    var T=S.map(function(e,i){ return [tlDay(e.d),histTotals(i)]; }).concat((HIST.extra||[]).map(function(e){ return [tlDay(e.d),e.t]; })); T.sort(function(a,b){ return a[0]-b[0]; });
+    var tot=T.map(function(q){ var n=0; TL_STACK.forEach(function(p){ n+=q[1][p]||0; }); return n; }), base=T.map(function(){ return 0; }), xs=T.map(function(q){ return X(q[0]); }), h='';
+    xs[0]=0; xs[xs.length-1]=W;
+    TL_STACK.forEach(function(p){ var top=T.map(function(q,i){ return base[i]+(q[1][p]||0); }); if(!top.some(function(v,i){ return v>base[i]; })) return;
+      var y=function(v,i){ return (H*(1-v/tot[i])).toFixed(1); }, c=(PI[p]||PI.OTH).c;
+      h+='<path d="M'+top.map(function(v,i){ return xs[i].toFixed(1)+' '+y(v,i); }).join('L')+'L'+base.map(function(v,i){ return xs[i].toFixed(1)+' '+y(v,i); }).reverse().join('L')+'Z" fill="'+c+'" stroke="'+c+'" stroke-width=".4"/>'; base=top; });
+    h+='<path d="M'+T.map(function(q,i){ return xs[i].toFixed(1)+' '+(H*(1-326/tot[i])).toFixed(1); }).join('L')+'" fill="none" stroke="#15171a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    var a=new Date(d0*864e5), y=a.getUTCFullYear(), m=a.getUTCMonth()+1;
+    for(;;){ if(m>11){ m=0; y++; } var q=Math.round(Date.UTC(y,m,1)/864e5); if(q>d1) break; var mx=X(q); if(m%3===0&&mx>20&&mx<W-30) h+='<line x1="'+mx+'" x2="'+mx+'" y1="'+H+'" y2="'+(H+4)+'" stroke="#9ca3af"/><text x="'+mx+'" y="'+(H+16)+'" text-anchor="middle">'+TL_MON[m]+' '+y+'</text>'; m++; }
+    h+='<g id="tl-hov" style="display:none;pointer-events:none"></g><g id="tl-cur" style="pointer-events:none"><line y1="0" y2="'+H+'" stroke="#fff" stroke-width="5"/><line y1="0" y2="'+H+'" stroke="#15171a" stroke-width="2.5"/><path d="M-6 '+(H+8)+'L0 '+H+'L6 '+(H+8)+'Z" fill="#15171a"/></g>';
+    pl.innerHTML='<svg width="'+W+'" height="'+(H+20)+'" viewBox="0 0 '+W+' '+(H+20)+'" aria-hidden="true">'+h+'</svg>'; if(first) pl.scrollLeft=W; tlPaint(!first); }
+
   // ---- mode ----
-  function setMode(m){ mode=m; document.body.classList.toggle('custom', m==='custom');
+  function setMode(m){ mode=m; document.body.classList.toggle('custom', m==='custom'); if($('tl')&&HIST) $('tl').style.display=(m==='custom'?'none':'');
     var dis=(m!=='custom');
     document.querySelectorAll('#sliders input,#sliders-nat input').forEach(function(i){ i.disabled=dis; });
     $('modepill').textContent = m==='custom' ? 'User Input' : 'Central projection';
@@ -482,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function(){
     $('modebtn').className = m==='custom' ? 'btn primary' : 'btn purple';
     if(typeof syncMapLayout==='function' && results) syncMapLayout(false);
   }
-  $('modebtn').addEventListener('click',function(){ if(mode==='custom'){ setSliders(centralSliderVals()); setMode('central'); recompute(); } else { setMode('custom'); refreshMC(); } });
+  $('modebtn').addEventListener('click',function(){ if(HI>=0) histGo(-1); if(mode==='custom'){ setSliders(centralSliderVals()); setMode('central'); recompute(); } else { setMode('custom'); refreshMC(); } });
 
   // ---- sliders + number inputs ----
   function setTrack(el){ if(!el)return; var c=COLBYID[el.id]||'#888'; var mx=parseFloat(el.max)||100; var pct=Math.max(0,Math.min(100,(parseFloat(el.value)||0)/mx*100)); el.style.background='linear-gradient(90deg,'+c+' '+pct+'%, var(--line) '+pct+'%)'; }
@@ -522,10 +708,280 @@ document.addEventListener('DOMContentLoaded', function(){
     if(mode==='custom' && Math.abs(cur-CENTRAL_GBTOTAL)>0.05) html+=' <span style="color:var(--faint);font-weight:600">(was '+CENTRAL_GBTOTAL.toFixed(1)+'%)</span>';
     el.innerHTML=html; el.className=Math.abs(cur-100)<=2?'':'warn'; }
 
+
+  // ---- Senate: 400 seats, d'Hondt by UK region, 5% regional threshold, seats per region by census population ----
+  var SEN={ total:400, threshold:0.05,
+    regions:[['North East',2647000],['North West',7417300],['Yorkshire and the Humber',5480800],['East Midlands',4880100],
+      ['West Midlands',5950800],['East of England',6335100],['Greater London',8799800],['South East',9278100],
+      ['South West',5701200],['Wales',3107500],['Scotland',5439800],['Northern Ireland',1903100]],
+    exclude:{MIN:1,OTH:1,IND:1,Ind:1,SPKR:1,WPB:1},
+    // NI 2024 electorate x turnout (weights for NI regional vote share)
+    niW:{'Belfast West':75346*.527,'Fermanagh and South Tyrone':77828*.656,'West Tyrone':74269*.588,'Newry and Armagh':78244*.587,
+      'Mid Ulster':74000*.614,'South Down':76248*.593,'Foyle':73496*.522,'Belfast North':74240*.545,'East Londonderry':75707*.545,
+      'South Antrim':77058*.557,'North Down':73885*.586,'North Antrim':74697*.551,'Belfast South and Mid Down':74749*.582,
+      'Upper Bann':81249*.583,'East Antrim':73302*.541,'Lagan Valley':82201*.597,'Strangford':74525*.522,'Belfast East':72917*.586} };
+  var senView=false;
+  function senApportion(){ var tp=0; SEN.regions.forEach(function(r){ tp+=r[1]; });
+    var rows=SEN.regions.map(function(r,i){ var q=SEN.total*r[1]/tp; return {i:i,q:q,s:Math.floor(q),rem:q-Math.floor(q)}; });
+    var left=SEN.total-rows.reduce(function(a,r){return a+r.s;},0);
+    rows.slice().sort(function(a,b){return b.rem-a.rem;}).slice(0,left).forEach(function(r){ r.s++; });
+    return rows.map(function(r){return r.s;}); }
+  function senShares(){ var acc={}, W={};
+    SEN.regions.forEach(function(r){ acc[r[0]]={}; W[r[0]]=0; });
+    ((HI>=0?LIVE:results)||[]).forEach(function(r){ var b=SEATBASE[r.code]; if(!b||r.fixed||r.winner==='SPKR'||!acc[b.region]) return;
+      var w=(b.electorate||0)*(b.turnout||0); W[b.region]+=w;
+      for(var p in r.shares){ acc[b.region][p]=(acc[b.region][p]||0)+w*(r.shares[p]||0); } });
+    NIFIXED.forEach(function(s){ var w=SEN.niW[s.name]||1; W['Northern Ireland']+=w;
+      for(var p in (s.shares||{})){ acc['Northern Ireland'][p]=(acc['Northern Ireland'][p]||0)+w*s.shares[p]; } });
+    for(var g in acc){ for(var p in acc[g]) acc[g][p]/=(W[g]||1); }
+    return acc; }
+  function senDhondt(sh,n){ var el=Object.keys(sh).filter(function(p){ return !SEN.exclude[p] && sh[p]>=SEN.threshold; });
+    var won={}; el.forEach(function(p){ won[p]=0; });
+    for(var k=0;k<n;k++){ var best=null,bv=-1; el.forEach(function(p){ var q=sh[p]/(won[p]+1); if(q>bv){bv=q;best=p;} }); if(best) won[best]++; }
+    return won; }
+  function senCompute(){ var seats=senApportion(), sh=senShares(), byReg=[], tot={};
+    SEN.regions.forEach(function(r,i){ var w=senDhondt(sh[r[0]],seats[i]); byReg.push({name:r[0],seats:seats[i],won:w,sh:sh[r[0]]});
+      for(var p in w) tot[p]=(tot[p]||0)+w[p]; });
+    return {byReg:byReg,tot:tot}; }
+  function senOrder(t){ var o=barOrder(t); if(t.SF) o.unshift('SF'); return o; }   // Sinn Féin sit in this chamber
+  function senRegName(n){ return n==='Greater London'?'London':(n==='Yorkshire and the Humber'?'Yorkshire & Humber':n); }
+  function renderSenate(){ if(!senView||!results) return;
+    var S=senCompute(), maj=Math.floor(SEN.total/2)+1, t={};
+    Object.keys(S.tot).forEach(function(p){ if(S.tot[p]>0) t[p]=S.tot[p]; });
+    var order=Object.keys(t).sort(function(a,b){ return t[b]-t[a]; }), lead=order[0], ls=t[lead]||0;
+    $('sen-hl').textContent=fullName(lead)+(ls>=maj?' Majority':' Largest Party'); $('sen-hl').style.color=(PI[lead]||{}).c||'';
+    var mj=$('sen-maj'); if(ls>=maj){ mj.textContent='Majority of '+(2*ls-SEN.total); mj.className='maj gov'; } else { mj.textContent=(maj-ls)+' short'; mj.className='maj'; }
+    $('sen-bar').innerHTML='<div class="majmark"></div>'+barOrder(t).map(function(p){ return '<div class="seg" title="'+fullName(p)+': '+t[p]+'" style="width:'+(100*t[p]/(SEN.total-(t.SF||0)))+'%;background:'+((PI[p]||{}).c||'#999')+'"></div>'; }).join('');
+    $('sen-tot').innerHTML=order.map(function(p){ var c=(PI[p]||{}).c||'#999', tc=textOn(c);
+      return '<div class="tot" style="background:'+c+';color:'+tc+'"><div class="nm">'+p+'</div><div class="n">'+t[p]+'</div><div class="rng">'+(100*t[p]/SEN.total).toFixed(1)+'% of seats</div></div>'; }).join('');
+    var h='<thead><tr><th>Region</th><th>Seats</th>'+order.map(function(p){return '<th>'+p+'</th>';}).join('')+'</tr></thead><tbody>';
+    S.byReg.forEach(function(r){ h+='<tr><td>'+senRegName(r.name)+'</td><td><b>'+r.seats+'</b></td>'+order.map(function(p){
+        var s=r.won[p]||0, v=r.sh[p]||0; if(v<0.0005) return '<td>&ndash;</td>';
+        return '<td class="'+(s?'won':'')+'">'+(s?'<b style="color:'+((PI[p]||{}).c||'')+'">'+s+'</b>':'&ndash;')+'<span class="sv">'+(100*v).toFixed(1)+'%</span></td>'; }).join('')+'</tr>'; });
+    h+='<tr class="tot"><td>Total</td><td>'+SEN.total+'</td>'+order.map(function(p){return '<td>'+t[p]+'</td>';}).join('')+'</tr></tbody>';
+    $('sen-tbl').innerHTML=h;
+    $('sen-note').innerHTML='Map regions are coloured by the largest party, deeper shades for a bigger regional vote share. A hypothetical '+SEN.total+'-member Senate elected by closed lists in the 12 UK regions. Seats are shared between regions by population (Census 2021; Scotland 2022, largest remainder), then allocated within each region by d&rsquo;Hondt; parties need '+(100*SEN.threshold)+'% of the regional vote. Vote shares come from the '+(mode==='custom'?'user-input scenario':'central projection')+' (weighted by 2024 electorate &times; turnout); Northern Ireland uses the NI projection. Independents are not eligible. Figures under each seat count in the table are regional vote shares.';
+    try{ renderSenateArch(t); }catch(e){ if(window.console) console.warn('senate chamber:',e); }
+    try{ renderSenateCoal(t); }catch(e){ if(window.console) console.warn('senate coalitions:',e); }
+    try{ renderSenateMap(S); }catch(e){ if(window.console) console.warn('senate map:',e); } }
+
+
+  // ---- Senate chamber: hemicycle, one dot per seat, parties in left-right order ----
+  function renderSenateArch(t){ var box=$('sen-arch'); if(!box||typeof d3==='undefined') return;
+    // same order as the Commons chart: left bloc biggest-first from the left, right bloc biggest-first from the right;
+    // Sinn Féin left out of the chamber (abstentionist), as on the main page
+    var N=SEN.total-(t.SF||0), rows=12, R=190, r0=R*0.38, rad=[], seats=[], tot=0;
+    for(var i=0;i<rows;i++){ rad.push(r0+(R-r0)*i/(rows-1)); }
+    var sumR=d3.sum(rad); rad.forEach(function(rr,i){ var k=Math.round(N*rr/sumR); seats.push(k); tot+=k; });
+    seats[rows-1]+=N-tot;   // rounding remainder on the outer row
+    var gap=(R-r0)/(rows-1), dotR=gap*0.40, pts=[];
+    rad.forEach(function(rr,i){ var k=seats[i]; for(var j=0;j<k;j++){ var a=Math.PI*(1-(k===1?0.5:j/(k-1))); pts.push({a:a,r:rr,x:200+rr*Math.cos(a),y:205-rr*Math.sin(a)}); } });
+    pts.sort(function(p,q){ return (q.a-p.a)||(p.r-q.r); });   // sweep left to right, so each party is a wedge
+    var seq=[]; barOrder(t).forEach(function(p){ for(var i=0;i<t[p];i++) seq.push(p); });
+    pts.forEach(function(p,i){ p.p=seq[i]; });
+    var maj=Math.floor(SEN.total/2)+1, order=Object.keys(t).filter(function(p){ return p!=='SF'; }).sort(function(a,b){ return t[b]-t[a]; });
+    var svg='<svg viewBox="0 0 400 215" role="img" aria-label="Senate chamber, one dot per seat">'+
+      pts.map(function(p){ return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+dotR.toFixed(2)+'" fill="'+((PI[p.p]||{}).c||'#ccc')+'"><title>'+fullName(p.p)+'</title></circle>'; }).join('')+
+      '<line x1="200" y1="'+(205-r0+10)+'" x2="200" y2="'+(205-R-8)+'" stroke="#15171a" stroke-width="1.2" stroke-dasharray="3 3" opacity=".55"/>'+
+      '<text class="alab" x="200" y="190" text-anchor="middle">'+SEN.total+'</text><text class="asub" x="200" y="205" text-anchor="middle">'+maj+' for majority</text></svg>';
+    box.innerHTML=svg+'<div class="sen-leg">'+order.map(function(p){ return '<div><i style="background:'+((PI[p]||{}).c||'#ccc')+'"></i>'+fullName(p)+'<b>'+t[p]+'</b></div>'; }).join('')+'</div>'+(t.SF?'<div class="sen-note" style="margin-top:10px;">Sinn F&eacute;in ('+t.SF+') not shown in the chamber: abstentionist, as in the Commons.</div>':''); }
+
+  // ---- Senate: coalitions. For each plausible bloc, the fewest parties that reach 201 of 400 (Sinn Féin excluded) ----
+  var SEN_BLOCS=[
+    {name:'Labour-led', must:['LAB'], pool:['LAB','GRN','LDM','SNP','PLC','SDLP','ALL']},
+    {name:'All right-of-centre parties combined', all:true, pool:['CON','RFM','RES','DUP','UUP','TUV']},
+    {name:'Conservative / Reform-led', must:['CON','RFM'], pool:['CON','RFM','RES','DUP','UUP','TUV','LDM']},
+    {name:'Grand coalition', must:['LAB','CON'], pool:['LAB','CON']} ];
+  function senMinCoals(t,b,maj){ if(b.all){ var ps=b.pool.filter(function(p){ return t[p]>0; }); return [{ps:ps, n:ps.reduce(function(a,p){ return a+t[p]; },0)}]; }
+    var must=b.must.filter(function(p){ return t[p]>0; }), base=must.reduce(function(a,p){ return a+t[p]; },0);
+    var P=b.pool.filter(function(p){ return t[p]>0 && must.indexOf(p)<0; }).sort(function(a,c){ return t[c]-t[a]; }), rows=[];
+    for(var k=0;k<=P.length && !rows.length;k++){
+      (function rec(start,pick,sum){ if(pick.length===k){ if(sum>=maj) rows.push({ps:must.concat(pick), n:sum}); return; }
+        for(var i=start;i<P.length;i++){ pick.push(P[i]); rec(i+1,pick,sum+t[P[i]]); pick.pop(); } })(0,[],base); }
+    if(!rows.length) rows.push({ps:b.pool.filter(function(p){ return t[p]>0; }), n:b.pool.reduce(function(a,p){ return a+(t[p]||0); },0), none:true});
+    return rows.sort(function(a,c){ return c.n-a.n; }); }
+  function renderSenateCoal(t){ var box=$('sen-coal'); if(!box) return; var N=SEN.total, maj=Math.floor(N/2)+1;
+    function row(r){ var ok=r.n>=maj;
+      return '<div class="scoal"><div class="cp-chips">'+r.ps.map(function(p){ var c=(PI[p]||{}).c||'#999'; return '<span style="background:'+c+';color:'+textOn(c)+'">'+p+' '+t[p]+'</span>'; }).join('')+'</div>'+
+        '<div class="cbar">'+r.ps.map(function(p){ return '<div class="s" style="width:'+(100*t[p]/N)+'%;background:'+((PI[p]||{}).c||'#999')+'"></div>'; }).join('')+'<div class="mk" title="'+maj+' for a majority"></div></div>'+
+        '<div class="cres'+(ok?' ok':'')+'"><b>'+r.n+'</b>'+(ok?'Majority of '+(2*r.n-N):(maj-r.n)+' short'+(r.none?' (all partners)':''))+'</div></div>'; }
+    box.innerHTML=SEN_BLOCS.map(function(b){ return '<div class="scoal-h">'+b.name+'</div>'+senMinCoals(t,b,maj).map(row).join(''); }).join('')+
+      '<div class="sen-note" style="margin-top:10px;">For each bloc, the combination(s) with the fewest parties reaching '+maj+' of '+N+' seats.'+(t.SF?' Sinn F&eacute;in&rsquo;s '+t.SF+' would lower the working majority to '+(Math.floor((N-t.SF)/2)+1)+' if they abstained.':'')+'</div>'; }
+
+  // ---- Senate map: regions dissolved from constituency boundaries; one dot per seat spread across each region ----
+  var senGeo={rg:null};
+  function senRegionOfFeature(d){ var p=(d&&d.properties)||{}; var code=p.GSScode||p.PCON24CD||p.PCON25CD||p.PCONCD||p.code||'';
+    if(code && SEATBASE[code]) return SEATBASE[code].region; if(/^N/.test(code)) return 'Northern Ireland';
+    var nm=norm(seatOf(d).nm||''); for(var k in SEATBASE){ if(norm(SEATBASE[k].name)===nm) return SEATBASE[k].region; }
+    return ''; }
+  function senEnsureGeo(cb){ if(geo){ cb(); return; } if(window.__GEO__){ geo=window.__GEO__; cb(); return; }
+    d3.json(GEOJSON_URL).then(function(j){ geo=j; cb(); }).catch(function(){ var m=$('sen-map'); if(m) m.innerHTML='<div class="sen-note" style="padding:20px;">Map unavailable.</div>'; }); }
+  function senBuildRegions(){ if(senGeo.rg) return senGeo.rg;
+    var fc={type:'FeatureCollection',features:geo.features.map(function(f){ return {type:'Feature',properties:{_sr:senRegionOfFeature(f)},geometry:f.geometry}; })};
+    var topo=topojson.topology({c:fc}), out={};
+    SEN.regions.forEach(function(r){ out[r[0]]=topojson.merge(topo, topo.objects.c.geometries.filter(function(g){ return g.properties._sr===r[0]; })); });
+    senGeo.rg=out; senGeo.mesh=topojson.mesh(topo, topo.objects.c, function(a,b){ return a!==b && a.properties._sr!==b.properties._sr; });
+    return out; }
+  function senPolys(geom){ return geom.type==='Polygon'?[geom.coordinates]:(geom.type==='MultiPolygon'?geom.coordinates:[]); }
+  function senSimplify(ring,tol){ var out=[ring[0]]; for(var i=1;i<ring.length;i++){ var a=out[out.length-1], b=ring[i]; if((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])>=tol*tol) out.push(b); } return out.length>=3?out:ring; }
+  function senSegDist(px,py,rings){ var best=Infinity;
+    for(var r=0;r<rings.length;r++){ var R=rings[r]; for(var i=0,j=R.length-1;i<R.length;j=i++){ var ax=R[j][0],ay=R[j][1],bx=R[i][0],by=R[i][1], dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
+      var u=L?((px-ax)*dx+(py-ay)*dy)/L:0; u=u<0?0:(u>1?1:u); var ex=ax+u*dx-px, ey=ay+u*dy-py, d=ex*ex+ey*ey; if(d<best) best=d; } }
+    return Math.sqrt(best); }
+  function senInside(rings,x,y){ var n=0; for(var i=0;i<rings.length;i++) if(d3.polygonContains(rings[i],[x,y])) n++; return n%2===1; }
+  // the region's "body" for placing dots: its main landmass plus any other large pieces (drops islands)
+  function senBody(geom,proj,tol){ var polys=senPolys(geom).map(function(poly){ return poly.map(function(ring){ return senSimplify(ring.map(proj),tol||1); }); });
+    var areas=polys.map(function(p){ return Math.abs(d3.polygonArea(p[0])); }), big=d3.max(areas)||0, rings=[], area=0;
+    polys.forEach(function(p,i){ if(areas[i]>=0.15*big){ p.forEach(function(r,k){ rings.push(r); area+=(k?-1:1)*Math.abs(d3.polygonArea(r)); }); } });
+    return {rings:rings, area:Math.max(area,1)}; }
+  function senGrid(body,s,margin){ // one lattice for the whole map (origin 0,0), so every dot is the same distance from its neighbours
+    var xs=[],ys=[]; body.rings.forEach(function(r){ r.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
+    var x0=d3.min(xs),x1=d3.max(xs),y0=d3.min(ys),y1=d3.max(ys), dy=s*0.866, pts=[];
+    for(var row=Math.ceil(y0/dy);row*dy<=y1;row++){ var y=row*dy, off=(row%2?s/2:0);
+      for(var x=Math.ceil((x0-off)/s)*s+off;x<=x1;x+=s){ if(!senInside(body.rings,x,y)) continue;
+        var d=senSegDist(x,y,body.rings); if(d>=margin) pts.push([x,y,d]); } }
+    return pts; }
+  function senFitSpacing(body,n){ // largest lattice spacing at which n dots fit inside the region, clear of its borders
+    if(!n) return Infinity; var lo=2, hi=Math.max(3,Math.sqrt(body.area/n)*1.3);
+    for(var it=0;it<18;it++){ var mid=(lo+hi)/2; if(senGrid(body,mid,0.42*mid+1.5).length>=n) lo=mid; else hi=mid; }
+    return lo; }
+  function senSpread(body,n,s,centre){ // grow one connected patch from the region's centre, preferring spots well inside the
+    // borders; narrow necks may be crossed (at a penalty) so the patch never splits into islands
+    if(!n) return []; var margin=0.42*s+1.5, pts=senGrid(body,s,0); if(pts.length<=n) return pts;
+    var main=body.rings.reduce(function(a,b){ return Math.abs(d3.polygonArea(b))>Math.abs(d3.polygonArea(a))?b:a; }), c=centre||d3.polygonCentroid(main);
+    function pri(q){ var dx=q[0]-c[0], dy=q[1]-c[1]; return Math.min(q[2],2.5*s)-0.5*Math.sqrt(dx*dx+dy*dy)-(q[2]<margin?1e4:0); }
+    var seed=0, bv0=-Infinity; pts.forEach(function(p,i){ var v=pri(p); if(v>bv0){bv0=v;seed=i;} });
+    var taken={}, out=[], front={}, lim=1.15*s*1.15*s; taken[seed]=1; out.push(pts[seed]);
+    function addFront(i){ pts.forEach(function(q,j){ if(taken[j]||front[j]) return; var dx=q[0]-pts[i][0], dy=q[1]-pts[i][1]; if(dx*dx+dy*dy<=lim) front[j]=1; }); }
+    addFront(seed);
+    while(out.length<n){ var best=-1, bv=-Infinity; for(var j in front){ var v=pri(pts[j]); if(v>bv){ bv=v; best=+j; } }
+      if(best<0){ for(var k=0;k<pts.length;k++) if(!taken[k]){ best=k; break; } }
+      if(best<0) break; delete front[best]; taken[best]=1; out.push(pts[best]); addFront(best); }
+    return out; }
+  function senPlace(pts,won){ // parties largest to smallest, left to right, so each forms a block
+    var sp=senOrder(won), seq=[]; var ord=Object.keys(won).filter(function(p){ return won[p]>0; }).sort(function(a,b){ return (won[b]-won[a])||(sp.indexOf(a)-sp.indexOf(b)); });
+    ord.forEach(function(p){ for(var i=0;i<won[p];i++) seq.push(p); });
+    var P=pts.slice().sort(function(a,b){ return (a[0]-b[0])||(a[1]-b[1]); });
+    return P.map(function(p,i){ return {x:p[0],y:p[1],p:seq[i]}; }); }
+  function senShape(geom,n,s){ // a cluster of n lattice spots shaped like a chunky version of the region (shape blended with its convex hull)
+    var polys=senPolys(geom), main=polys.reduce(function(a,p){ return Math.abs(d3.polygonArea(p[0]))>Math.abs(d3.polygonArea(a))?p[0]:a; },polys[0][0]);
+    var m=d3.geoMercator().scale(1000).translate([0,0]), ring=senSimplify(main.map(m),0.6);
+    var c=d3.polygonCentroid(ring), A=Math.abs(d3.polygonArea(ring)), k=Math.sqrt(n*s*s*0.866*1.2/A);
+    ring=ring.map(function(p){ return [(p[0]-c[0])*k,(p[1]-c[1])*k]; }); var hull=d3.polygonHull(ring);
+    function sd(poly,x,y){ var d=senSegDist(x,y,[poly]); return d3.polygonContains(poly,[x,y])?d:-d; }
+    var R=Math.ceil(Math.sqrt(n))*2+4, dy=s*0.866, cand=[];
+    for(var r=-R;r<=R;r++) for(var q=-R;q<=R;q++){ var x=q*s+(Math.abs(r)%2?s/2:0), y=r*dy;
+      var v=0.35*sd(ring,x,y)+0.65*sd(hull,x,y)-0.2*Math.hypot(x,y); cand.push({x:x,y:y,r:r,q:q,v:v}); }
+    cand.sort(function(a,b){ return b.v-a.v; });
+    var sel={}, key=function(r,q){ return r+':'+q; }, byk={}; cand.forEach(function(o){ byk[key(o.r,o.q)]=o; });
+    cand.slice(0,n).forEach(function(o){ sel[key(o.r,o.q)]=o; });
+    function nbs(o){ var od=Math.abs(o.r)%2, out=[]; [[0,-1],[0,1],[-1,od?0:-1],[-1,od?1:0],[1,od?0:-1],[1,od?1:0]].forEach(function(d){ var z=byk[key(o.r+d[0],o.q+d[1])]; if(z) out.push(z); }); return out; }
+    for(var pass=0;pass<6;pass++){ var moved=false;
+      Object.keys(sel).map(function(kk){ return sel[kk]; }).filter(function(o){ return nbs(o).filter(function(z){ return sel[key(z.r,z.q)]; }).length<=2; }).forEach(function(o){
+        var best=null, bv=-Infinity; Object.keys(sel).forEach(function(kk){ nbs(sel[kk]).forEach(function(z){ var zk=key(z.r,z.q); if(sel[zk]||z===o) return;
+          var d=nbs(z).filter(function(w){ return sel[key(w.r,w.q)]&&w!==o; }).length; if(d>=3){ var v=d*10+z.v; if(v>bv){ bv=v; best=z; } } }); });
+        if(best){ delete sel[key(o.r,o.q)]; sel[key(best.r,best.q)]=best; moved=true; } });
+      if(!moved) break; }
+    return Object.keys(sel).map(function(kk){ return [sel[kk].x, sel[kk].y]; }); }
+  function senClip1(body,n,s,a,ox,oy){ // n lattice spots inside the region (clear of its borders where possible): a patch around the
+    // anchor that follows the region's shape, kept in one piece, never thinner than two dots and with no lone dots
+    var xs=[],ys=[]; body.rings.forEach(function(r){ r.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
+    var dy=s*0.866, m=0.42*s+1.5, pts=[], byk={}, key=function(r,q){ return r+':'+q; };
+    ox=ox||0; oy=oy||0;
+    for(var row=Math.ceil((d3.min(ys)-oy)/dy);row*dy+oy<=d3.max(ys);row++){ var y=row*dy+oy, off=(row%2?s/2:0)+ox;
+      for(var x=Math.ceil((d3.min(xs)-off)/s)*s+off;x<=d3.max(xs);x+=s){ if(!senInside(body.rings,x,y)) continue;
+        var p={x:x,y:y,d:senSegDist(x,y,body.rings),r:row,q:Math.round((x-off)/s)}; p.v=(p.d<m?-1e4:0)+Math.min(p.d,1.5*s)-Math.hypot(x-a[0],y-a[1]); pts.push(p); byk[key(row,p.q)]=p; } }
+    if(pts.length<=n) return pts.map(function(p){ return [p.x,p.y]; });
+    function nbs(o){ var od=Math.abs(o.r)%2, out=[]; [[0,-1],[0,1],[-1,od?0:-1],[-1,od?1:0],[1,od?0:-1],[1,od?1:0]].forEach(function(d){ var z=byk[key(o.r+d[0],o.q+d[1])]; if(z) out.push(z); }); return out; }
+    var sel={}, isSel=function(o){ return !!sel[key(o.r,o.q)]; }, K=function(o){ return key(o.r,o.q); };
+    function deg(o){ return nbs(o).filter(isSel).length; }
+    function comps(skip){ var seen={}, out=[]; Object.keys(sel).forEach(function(k0){ if(k0===skip||seen[k0]) return; var c=[], st=[k0]; seen[k0]=1;
+        while(st.length){ var k=st.pop(); c.push(k); nbs(sel[k]).forEach(function(z){ var zk=K(z); if(zk!==skip&&sel[zk]&&!seen[zk]){ seen[zk]=1; st.push(zk); } }); }
+        out.push(c); }); return out.sort(function(p,q){ return q.length-p.length; }); }
+    pts.slice().sort(function(p,q){ return q.v-p.v; }).slice(0,n).forEach(function(p){ sel[K(p)]=p; });
+    for(var pass=0;pass<6;pass++){ var moved=false;   // swap spots with few neighbours for empty spots with many
+      Object.keys(sel).map(function(k){ return sel[k]; }).filter(function(o){ return deg(o)<=2; }).forEach(function(o){
+        var best=null, bv=-Infinity; Object.keys(sel).forEach(function(k){ nbs(sel[k]).forEach(function(z){ if(isSel(z)||z===o||z.d<m) return;
+          var d=nbs(z).filter(function(w){ return isSel(w)&&w!==o; }).length; if(d>=3){ var v=d*100+z.v; if(v>bv){ bv=v; best=z; } } }); });
+        if(best){ delete sel[K(o)]; sel[K(best)]=best; moved=true; } });
+      if(!moved) break; }
+    // one piece: keep the biggest connected part and regrow it to n from its best edge spots
+    var c0=comps(null); sel={}; c0[0].forEach(function(k){ sel[k]=byk[k]; }); var cnt=c0[0].length;
+    while(cnt<n){ var best=null, bv=-Infinity; Object.keys(sel).forEach(function(k){ nbs(sel[k]).forEach(function(z){ if(!isSel(z)&&z.v>bv){ bv=z.v; best=z; } }); });
+      if(!best) break; sel[K(best)]=best; cnt++; }
+    // never thinner than two dots: wherever one dot is the only link between two parts, add a dot alongside it (anywhere
+    // inside the region) and take one from the far edge of the patch instead, until every link is at least two dots wide
+    for(var it=0;it<4*n;it++){ var art=null, parts=null;
+      Object.keys(sel).some(function(k){ var c=comps(k); if(c.length>1){ art=k; parts=c; return true; } return false; });
+      if(!art) break;
+      var o=sel[art], side={}; parts.forEach(function(c,i){ c.forEach(function(k){ side[k]=i; }); });
+      var add=null, av=-Infinity;
+      nbs(o).forEach(function(z){ if(isSel(z)) return; var ss={}, t=0; nbs(z).forEach(function(w){ var wk=K(w); if(sel[wk]&&wk!==art){ ss[side[wk]]=1; t++; } });
+        if(!t) return; var v=Object.keys(ss).length*1000+t*100+z.d; if(v>av){ av=v; add=z; } });
+      if(!add) break;
+      sel[K(add)]=add;
+      var don=null, dv=Infinity; Object.keys(sel).forEach(function(k){ var d=sel[k]; if(k===K(add)||k===art||Math.hypot(d.x-o.x,d.y-o.y)<3*s||deg(d)>3) return;
+        if(d.v<dv&&comps(k).length===1){ dv=d.v; don=k; } });
+      if(!don){ delete sel[K(add)]; break; }
+      delete sel[don]; }
+    // no lone dots: any dot touching at most one other moves to the best empty spot that touches two or more
+    for(var lp=0;lp<n;lp++){ var lone=null; Object.keys(sel).some(function(k){ if(deg(sel[k])<=1){ lone=sel[k]; return true; } return false; });
+      if(!lone) break; delete sel[K(lone)];
+      var best2=null, bv2=-Infinity; Object.keys(sel).forEach(function(k){ nbs(sel[k]).forEach(function(z){ if(isSel(z)||z===lone) return;
+        var d=deg(z); if(d>=2){ var v=d*100+z.v; if(v>bv2){ bv2=v; best2=z; } } }); });
+      sel[K(best2||lone)]=best2||lone; if(!best2) break; }
+    var res=Object.keys(sel).map(function(k){ return [sel[k].x,sel[k].y]; });
+    res.bridges=Object.keys(sel).filter(function(k){ return comps(k).length>1; }).length;
+    return res; }
+  function senClip(body,n,s,a){ // if the patch needs a one-dot link, nudge the lattice (same spacing) until it doesn't
+    var best=null; for(var i=0;i<16;i++){ var r=senClip1(body,n,s,a,(i%4)*s/4,Math.floor(i/4)*s*0.866/4);
+      if(!best||(r.bridges||0)<(best.bridges||0)) best=r; if(!best.bridges) break; } return best; }
+  // anchor points (lon, lat) for clusters where the geometric centre sits badly (islands, coastlines, odd shapes)
+  var SEN_ANCH={'Scotland':[-3.9,56.3],'North West':[-2.6,53.75],'Wales':[-3.6,52.3],'South West':[-3.2,50.9],'South East':[-0.9,51.2],'East of England':[0.6,52.3],'Northern Ireland':[-6.6,54.6]};
+  function renderSenateMap(S){ var box=$('sen-map'); if(!box||typeof d3==='undefined'||!window.topojson) return;
+    if(!geo){ senEnsureGeo(function(){ if(senView) renderSenate(); }); return; }
+    var RG=senBuildRegions(), LON='Greater London';
+    var rect=box.getBoundingClientRect(), W=Math.max(300,Math.round(rect.width)||900), H=Math.max(300,Math.round(rect.height)||650);
+    var reserve=Math.min(150,W*0.17);   // room in the North Sea for London
+    var frame={type:'Feature',geometry:{type:'MultiPoint',coordinates:[[-8.2,49.9],[1.8,49.9],[1.8,59.2],[-8.2,59.2]]}};   // Shetland sits off the top edge
+    var proj=d3.geoMercator().fitExtent([[16,16],[W-16-reserve,H-16]],frame), path=d3.geoPath().projection(proj);
+    // every region's seats sit inside the region: a compact patch around its anchor, the same dot size and spacing everywhere
+    // (set by the most crowded region); London's seats sit just offshore as a London-shaped block
+    var bodies={}, s=Infinity, lab=null, dots=[];
+    S.byReg.forEach(function(x){ if(x.name===LON||!x.seats) return; bodies[x.name]=senBody(RG[x.name],function(c){ return proj(c); }); s=Math.min(s,senFitSpacing(bodies[x.name],x.seats)); });
+    s=Math.max(4,Math.min(s,W<640?11:15));
+    var cache={};
+    S.byReg.forEach(function(x){ if(x.name===LON||!x.seats) return; cache[x.name]=senClip(bodies[x.name],x.seats,s,SEN_ANCH[x.name]?proj(SEN_ANCH[x.name]):path.centroid(RG[x.name])); });
+    S.byReg.forEach(function(x){ if(!x.seats) return; var pts;
+      if(x.name===LON){ var off=senShape(RG[LON],x.seats,s), rad=d3.max(off,function(o){ return Math.abs(o[0]); })+s*0.5, cx=proj([1.95,51.5])[0]+rad+10, cy=proj([0,51.5])[1];
+        pts=off.map(function(o){ return [cx+o[0],cy+o[1]]; }); lab={x:cx, y:d3.min(pts,function(p){ return p[1]; })-s*0.42-7}; }
+      else pts=cache[x.name];
+      senPlace(pts,x.won).forEach(function(d){ d.rg=x.name; dots.push(d); }); });
+    box.innerHTML=''; var svg=d3.select(box).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('role','img').attr('aria-label','Map of the 12 Senate regions with one dot per seat, coloured by party');
+    var g=svg.append('g');
+    SEN.regions.forEach(function(x){ var row=S.byReg.filter(function(y){return y.name===x[0];})[0]||{};
+      // light tint of the largest party's colour, a little deeper the bigger its regional vote share
+      var sh=row.sh||{}, lead=Object.keys(sh).filter(function(p){ return !SEN.exclude[p]&&PI[p]; }).sort(function(a,b){ return sh[b]-sh[a]; })[0], v=lead?sh[lead]:0;
+      var k=Math.max(0,Math.min(1,(v-0.20)/0.25)), fill=lead?d3.interpolateRgb('#ecebe7',PI[lead].c)(0.10+0.22*k):'#e5e7eb';
+      g.append('path').attr('class','srg').attr('d',path(RG[x[0]])||'').style('fill',fill).append('title').text(senRegName(x[0])+' \u2014 '+(row.seats||0)+' seats'+(lead?' \u00b7 largest: '+fullName(lead)+' '+(100*v).toFixed(1)+'%':'')); });
+    g.append('path').attr('class','srgb').attr('d',path(senGeo.mesh)||'');
+    if(lab) g.append('text').attr('class','slbl').attr('text-anchor','middle').attr('x',lab.x).attr('y',lab.y).text('London');
+    g.selectAll('circle.sdot').data(dots).enter().append('circle').attr('class','sdot').attr('cx',function(d){return d.x;}).attr('cy',function(d){return d.y;}).attr('r',s*0.42)
+      .attr('fill',function(d){ return (PI[d.p]||{}).c||'#999'; })
+      .append('title').text(function(d){ return fullName(d.p)+' \u00b7 '+senRegName(d.rg); });
+  }
+  function setView(v){ senView=(v==='senate'); document.body.classList.toggle('senate-view',senView);
+    document.querySelectorAll('.viewtabs .mmb').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-view')===v); });
+    try{ history.replaceState(null,'',senView?'#senate':location.pathname+location.search); }catch(e){}
+    if(senView) renderSenate(); else { try{ window.dispatchEvent(new Event('resize')); }catch(e){} } }
+  var senRz=null; window.addEventListener('resize',function(){ if(!senView) return; clearTimeout(senRz); senRz=setTimeout(renderSenate,200); });
+  document.querySelectorAll('.viewtabs .mmb').forEach(function(b){ b.addEventListener('click',function(){ setView(b.getAttribute('data-view')); }); });
+  if(location.hash==='#senate') setView('senate');
   // ---- compute ----
   function schedule(){ if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(function(){ recompute(); }); }
   function recompute(inputObj){
     if(!ENGINE||!window.NowcastEngine) return;
+    if(HI>=0) return;   // showing a past nowcast: never overwrite it with a live run
     if(!inputObj || !inputObj.gb) inputObj=compactInputs();
     var out=window.NowcastEngine.runNowcast(inputObj, ENGINE);
     results=out.individualSeatResults; byName={}; byCode={};
@@ -534,6 +990,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(mode==='custom'){ mcRanges=null; mcSeatWin=null; }   // drop stale sim outputs once inputs change
     var t=tallies(); renderTotals(t); paintSliderSeats(t); renderVoteShare(); maybeDrawMap(); updateGbTotal(); buildCoalition(t);
     if(tableBuilt) buildTable();
+    renderSenate();
     if(pinned) showTip(pinned._evt,pinned._d,true);
     setTimeout(refreshMC,0);
   }
@@ -547,8 +1004,8 @@ document.addEventListener('DOMContentLoaded', function(){
   function niWinCounts(){ var c={}; NIFIXED.forEach(function(s){ c[s.winner]=(c[s.winner]||0)+1; }); return c; }
   function gaussMC(){ var u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v); }
   // central model auto-runs (cached); custom model runs only when the button is pressed.
-  function applyMC(res){ mcRanges=res.ranges; mcSeatWin=res.seatWin; mcSeatN=res.N; renderMC(res); renderTotals(tallies()); if(pinned) showTip(pinned._evt,pinned._d,true); }
-  function refreshMC(){ if(!$('mc')) return;
+  function applyMC(res){ if(HI>=0) return; mcRanges=res.ranges; mcSeatWin=res.seatWin; mcSeatN=res.N; renderMC(res); renderTotals(tallies()); if(pinned) showTip(pinned._evt,pinned._d,true); }
+  function refreshMC(){ if(!$('mc')||HI>=0) return;
     if(mode==='central'){ if(precompMC){ applyMC(precompMC); } else { runMC(MC.simsCentral); } }
     else { mcShowButton(); } }
   function mcShowButton(){ mcSeq++; var hd=$('mc-headline'); if(!hd) return;
@@ -675,7 +1132,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     setTimeout(step,0);
   }
-  function renderMC(d){
+  function renderMC(d){ if(HI>=0) return;
     var order=['LAB','CON','RFM','LDM','GRN','SNP','PLC','RES'];
     var large=d.large||{}, maj=d.maj||{}, N=d.N;
     var lead=Object.keys(large).sort(function(a,b){return large[b]-large[a];})[0]||'RFM';
@@ -692,7 +1149,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // projected seats in brackets beside each party's slider (as on the Holyrood/Senedd pages); updates on every drag
   function paintSliderSeats(t){ ROWS.concat(NATS).forEach(function(r){ var el=$('ss_'+r[1]); if(el) el.textContent=t?' ('+(t[r[1]]||0)+')':''; }); }
   function tallies(){ var t={}; results.forEach(function(r){ var w=dispWin(r); t[w]=(t[w]||0)+1; });
-    NIFIXED.forEach(function(s){ t[s.winner]=(t[s.winner]||0)+1; }); return t; }
+    if(HI<0) NIFIXED.forEach(function(s){ t[s.winner]=(t[s.winner]||0)+1; }); return t; }
 
   // Diverging order: left-wing parties large->small from the LEFT edge, right-wing parties
   // large->small from the RIGHT edge, so the smallest / neutral parties sit in the middle.
@@ -710,10 +1167,11 @@ document.addEventListener('DOMContentLoaded', function(){
   function renderVoteShare(){ var el=$('vsstrip'); if(!el||!results) return;
     var P=['LAB','CON','RFM','LDM','GRN','RES','SNP','PLC'], v={}, v24={}, T=0;
     P.concat(['OTH']).forEach(function(p){ v[p]=0; v24[p]=0; });
-    results.forEach(function(r){ var s=SEATBASE[r.code]; if(!s||r.fixed) return; var w=(s.electorate||0)*(s.turnout||0); T+=w;
+    (HI>=0?LIVE:results).forEach(function(r){ var s=SEATBASE[r.code]; if(!s||r.fixed) return; var w=(s.electorate||0)*(s.turnout||0); T+=w;
       var oth=1; P.forEach(function(p){ var x=(r.shares&&r.shares[p])||0; v[p]+=w*x; oth-=x; }); v.OTH+=w*Math.max(0,oth);
       var a=s.a24||{}, o24=1; P.forEach(function(p){ var x=a[p]||0; v24[p]+=w*x; o24-=x; }); v24.OTH+=w*Math.max(0,o24); });
     if(!T) return;
+    if(HI>=0){ var hv=HIST.snaps[HI].v; P.forEach(function(p){ v[p]=(hv[p]||0)*T/100; }); }   // past nowcast: the shares as published
     var order=P.slice().sort(function(a,b){ return v[b]-v[a]; }).filter(function(p){ return v[p]/T>0.0005; });
     el.style.setProperty('--vsn', order.length);
     el.innerHTML=order.map(function(p){ var sh=100*v[p]/T, ch=sh-100*v24[p]/T, c=(PI[p]||PI.OTH).c;
@@ -727,7 +1185,7 @@ document.addEventListener('DOMContentLoaded', function(){
       var n=t[p]||0, ch=n-(W2024[p]||0), cs=ch>0?('+'+ch):(ch<0?String(ch):'0'); var tc=textOn(PI[p].c);
       var rng=(mcRanges&&mcRanges[p]&&mcRanges[p][1]>=mcRanges[p][0]) ? '<div class="rng">'+mcRanges[p][0]+'\u2013'+mcRanges[p][1]+'</div>' : '<div class="rng">&nbsp;</div>';
       return '<div class="tot" style="background:'+PI[p].c+';color:'+tc+'"><div class="nm">'+p+'</div><div class="n">'+n+'</div>'+rng+'<div class="ch">'+cs+'</div></div>'; }).join('');
-    $('seatbar').innerHTML='<div class="majmark"></div>'+barOrder(t).map(function(p){ return '<div class="seg" style="width:'+(100*t[p]/642)+'%;background:'+(PI[p]?PI[p].c:'#999')+'"></div>'; }).join('');
+    $('seatbar').innerHTML='<div class="majmark"></div>'+barOrder(t).map(function(p){ return '<div class="seg" style="width:'+(100*t[p]/(HI>=0?barOrder(t).reduce(function(a,p){ return a+t[p]; },0):642))+'%;background:'+(PI[p]?PI[p].c:'#999')+'"></div>'; }).join('');
     var top=Object.keys(t).filter(function(p){return PI[p];}).sort(function(a,b){return t[b]-t[a];})[0]; var lead=t[top]||0;
     $('hl-party').textContent=fullName(top)+(lead>=326?' Majority':' Largest Party'); $('hl-party').style.color=PI[top].c;
     var maj=$('hl-maj'); if(lead>=326){ maj.textContent='Majority of '+(2*lead-650); maj.className='maj gov'; } else { maj.textContent=(326-lead)+' short'; maj.className='maj'; }
@@ -946,7 +1404,7 @@ document.addEventListener('DOMContentLoaded', function(){
           cx.textAlign='right'; cx.fillText(cap, EXPW-pad, rowY);
           cx.textAlign='left';
           cv.toBlob(function(blob){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-            a.download="electionmapsuk-"+mapType+"-"+(mode==="custom"?"userinput":"central")+".png"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            a.download="electionmapsuk-"+mapType+"-"+(HI>=0?HIST.snaps[HI].d:mode==="custom"?"userinput":"central")+".png"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); restore(); }, "image/png");
         }
         if(window.__LOGO__){ var lg=new Image(); lg.onload=function(){ finish(lg); }; lg.onerror=function(){ finish(null); }; lg.src=window.__LOGO__; }
@@ -969,7 +1427,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function colourFor(r){ var dw=dispWin(r);
     if(mapMode==='actual'){ var w=r.winner2024; return (PI[w]&&PI[w].c)||'#9ca3af'; }
     if(mapMode==='change'){ return (dw!==r.winner2024)?((PI[dw]&&PI[dw].c)||'#9ca3af'):'#e8e8e4'; }
-    if(mapMode==='margin'){ var mc=MARGINCOL[dw]; return mc?mc[classOf(r,seatMaj(r))]:((PI[dw]&&PI[dw].c)||'#9ca3af'); }
+    if(mapMode==='margin'&&!r.nosh){ var mc=MARGINCOL[dw]; return mc?mc[classOf(r,seatMaj(r))]:((PI[dw]&&PI[dw].c)||'#9ca3af'); }
     return (PI[dw]&&PI[dw].c)||'#9ca3af'; }
   // ---- second map: hex cartogram beside the geographic map (central projection, wide screens) ----
   var map2G=null, map2Drawn=false;
@@ -1031,18 +1489,18 @@ document.addEventListener('DOMContentLoaded', function(){
     var base=s.fixed?(s.a24||null):(SEATBASE[s.code]?SEATBASE[s.code].a24:null);
     var w19=s.winner2019, w24=s.winner2024, wn=dispWin(s);
     var c19=(PI[w19]||PI.OTH).c, c24=(PI[w24]||PI.OTH).c, cwn=(PI[wn]||PI.OTH).c;
-    var pillBg=(!s.fixed&&MARGINCOL[wn])?MARGINCOL[wn][classOf(s,maj)]:cwn;
+    var pillBg=(!s.fixed&&!s.nosh&&MARGINCOL[wn])?MARGINCOL[wn][classOf(s,maj)]:cwn;
     var html='<div class="hd"><div class="nm">'+s.seatName+'</div>'+((mode==='custom')?'<div style="display:inline-block;margin-top:5px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#7c3aed;color:#fff;padding:2px 7px;border-radius:5px">User Input</div>':'')
       +'<div class="res"><div class="sq" style="background:'+c19+';color:'+textOn(c19)+'">19</div><div class="sq" style="background:'+c24+';color:'+textOn(c24)+'">24</div>'
-      +'<div class="pill" style="background:'+pillBg+';color:'+textOn(pillBg)+'">'+(s.fixed?(PI[wn]?PI[wn].n:wn):classOf(s,maj)+' '+wn)+'</div></div>'
-      +'<div class="meta">'+'<b>Projected Majority:</b> '+(maj*100).toFixed(1)+'%<br>'
+      +'<div class="pill" style="background:'+pillBg+';color:'+textOn(pillBg)+'">'+((s.fixed||s.nosh)?(PI[wn]?PI[wn].n:wn):classOf(s,maj)+' '+wn)+'</div></div>'
+      +'<div class="meta">'+(s.nosh?'':'<b>'+(HI>=0&&HIST.snaps[HI].ge?'':'Projected ')+'Majority:</b> '+(maj*100).toFixed(1)+'%<br>')
       +(s.mp?('<b>2024 MP:</b> '+s.mp):'')+'</div>'
       +(function(){ var sw=mcSeatWin&&mcSeatWin[s.code]; if(!sw||!mcSeatN) return '';
          var ent=Object.keys(sw).sort(function(a,b){return sw[b]-sw[a];}).slice(0,3).filter(function(p){return sw[p]/mcSeatN>=0.005;});
          if(!ent.length) return '';
          return '<div class="meta" style="margin-top:5px"><b>Win chance:</b> '+ent.map(function(p){return p+' '+Math.round(100*sw[p]/mcSeatN)+'%';}).join(' \u00b7 ')+'</div>'; })()
       +'</div>';
-    html+='<div class="bd">'+rowsP.map(function(p){ var dp=(p==='MIN'?(s.minType||'MIN'):p); var c=(PI[dp]||PI.OTH).c; var pct=sh[p]*100;
+    html+=s.nosh?'<div class="bd" style="font-size:.74rem;color:var(--muted)">Only the winner was published for this date.</div>':'<div class="bd">'+rowsP.map(function(p){ var dp=(p==='MIN'?(s.minType||'MIN'):p); var c=(PI[dp]||PI.OTH).c; var pct=sh[p]*100;
       var bk=(p==='MIN'?(s.minType||'MIN'):p); var ch=(base&&base[bk]!=null)?((sh[p]-base[bk])*100):null; var cs=ch==null?'':(ch>0?'+':'')+ch.toFixed(1);
       return '<div class="r"><span class="ab" style="background:'+c+';color:'+textOn(c)+'">'+dp+'</span><span class="bar"><i style="width:'+Math.min(100,pct/60*100)+'%;background:'+c+'"></i><span>'+pct.toFixed(1)+'%</span></span><span class="chg '+(ch>0?'up':ch<0?'down':'')+'">'+cs+'</span></div>'; }).join('')+'</div>';
     html+='<div class="ft">'+(window.__LOGO__?'<img src="'+window.__LOGO__+'" alt="electionmapsuk" style="height:20px;vertical-align:middle">':'&#127760; electionmapsuk')+'</div>';
@@ -1126,26 +1584,26 @@ document.addEventListener('DOMContentLoaded', function(){
       var cells=TBL_P.map(function(p){ var v=((s.shares&&s.shares[p])||0)*100, win=(p===s.winner);
         return '<td'+(win?' style="font-weight:800; color:'+darkenForText(wc)+'"':'')+'>'+(v>=0.05?v.toFixed(1)+'%':'&mdash;')+'</td>'; }).join('');
       return '<tr data-code="'+(s.code||'')+'"><td>'+s.seatName+'</td><td class="code">'+(s.code||'')+'</td><td class="rgn" title="'+rg+'" data-region="'+rg+'">'+(REGION_CODE[rg]||rg)+'</td>'+
-        '<td>'+(s.winner2024?pill(s.winner2024):'&mdash;')+'</td><td>'+pill(dw)+'</td>'+cells+'<td>'+(seatMaj(s)*100).toFixed(1)+'</td></tr>'; }).join('');
+        '<td>'+(s.winner2024?pill(s.winner2024):'&mdash;')+'</td><td>'+pill(dw)+'</td>'+cells+'<td>'+(s.nosh?'&mdash;':(seatMaj(s)*100).toFixed(1))+'</td></tr>'; }).join('');
     tableBuilt=true; applyTableSearch(); }
   function applyTableSearch(){ var el=$('tablesearch'); var q=(el&&el.value||'').trim().toLowerCase(); var tb=$('constitBody'); if(!tb) return;
     Array.prototype.slice.call(tb.querySelectorAll('tr')).forEach(function(r){
       var hay=(r.cells[0].textContent+' '+r.cells[2].textContent+' '+(r.cells[2].getAttribute('data-region')||'')+' '+(r.getAttribute('data-code')||'')).toLowerCase();
       r.style.display=(!q||hay.indexOf(q)>=0)?'':'none'; }); }
   $('toggle-table').addEventListener('click',function(){ var w=$('table-wrap'); if(w.style.display==='block'){ w.style.display='none'; this.textContent='Show table'; } else { if(!tableBuilt) buildTable(); w.style.display='block'; this.textContent='Hide table'; } });
-  function downloadTableCSV(){ if(!results) return; var tp=['LAB','CON','RFM','LDM','GRN','RES','MIN','OTH','SNP','PLC','SF','DUP','ALL','UUP','SDLP','TUV'];
+  function downloadTableCSV(){ if(!results||!results.length) return; var tp=['LAB','CON','RFM','LDM','GRN','RES','MIN','OTH','SNP','PLC','SF','DUP','ALL','UUP','SDLP','TUV'];
     var rows=[['Constituency','Code','Winner','2024'].concat(tp)];
-    var all=results.concat(NIFIXED.map(function(s){return {seatName:s.name,code:s.code,winner:s.winner,winner2024:s.w24,minType:s.minType||'MIN',shares:s.shares||{}};}));
+    var all=results.concat(NIFIXED.map(function(s){ if(HI>=0) return byName[norm(s.name)]; return {seatName:s.name,code:s.code,winner:s.winner,winner2024:s.w24,minType:s.minType||'MIN',shares:s.shares||{}};}));
     all.forEach(function(s){ var r=[s.seatName,s.code||'',dispWin(s),s.winner2024||'']; tp.forEach(function(p){ r.push((((s.shares||{})[p]||0)*100).toFixed(1)); }); rows.push(r); });
     var csv=rows.map(function(r){ return r.map(function(c){ c=(c==null?'':String(c)); return /[",\n]/.test(c)?('"'+c.replace(/"/g,'""')+'"'):c; }).join(','); }).join('\n');
     var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-    a.download='electionmapsuk-constituencies-'+(mode==='custom'?'userinput':'central')+'.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(a.href);},3000); }
+    a.download='electionmapsuk-constituencies-'+(HI>=0?HIST.snaps[HI].d:mode==='custom'?'userinput':'central')+'.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(a.href);},3000); }
   (function(){ var b=$('dl-csv'); if(b) b.addEventListener('click', downloadTableCSV); })();
   (function(){ var ts=$('tablesearch'); if(ts) ts.addEventListener('input', applyTableSearch); })();
   // table open by default
   if(!tableBuilt) buildTable(); $('table-wrap').style.display='block'; $('toggle-table').textContent='Hide table';
 
-  document.querySelectorAll('.mmb').forEach(function(b){ b.addEventListener('click',function(){ mapMode=b.getAttribute('data-m'); document.querySelectorAll('.mmb').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); renderMapColors(); }); });
+  document.querySelectorAll('#mapmodes .mmb').forEach(function(b){ b.addEventListener('click',function(){ mapMode=b.getAttribute('data-m'); document.querySelectorAll('#mapmodes .mmb').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); renderMapColors(); }); });
   (function(){ var rb=$('mapreset'); if(rb) rb.addEventListener('click',function(){ if(mapSvg&&mapZoom) mapSvg.transition().duration(500).call(mapZoom.transform, d3.zoomIdentity); }); })();
   document.querySelectorAll('.mtb').forEach(function(b){ b.addEventListener('click',function(){ var t=b.getAttribute('data-t'); if(!t || t===mapType) return;
     document.querySelectorAll('.mtb').forEach(function(x){x.classList.remove('active');}); b.classList.add('active');
@@ -1153,7 +1611,7 @@ document.addEventListener('DOMContentLoaded', function(){
     ensureMapData(function(){ mapDrawn=false; drawMap(); }); }); });
   (function(){ var db=$('dlmap'); if(db) db.addEventListener('click', exportMapPNG); })();
   (function(){ var ss=$('seatsearch'); if(ss) ss.addEventListener('change',function(){ searchTo(this.value); }); })();
-  $('share').addEventListener('click',function(){ var p=new URLSearchParams(); for(var id in URLP){ p.set(URLP[id],$(id).value); } var url=location.href.split('?')[0]+'?'+p.toString();
+  $('share').addEventListener('click',function(){ var p=new URLSearchParams(); for(var id in URLP){ p.set(URLP[id],$(id).value); } var url=location.href.split(/[?#]/)[0]+'?'+(HI>=0?'date='+HIST.snaps[HI].d:p.toString());
     var ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); $('copied').style.display='block'; setTimeout(function(){$('copied').style.display='none';},1800);}catch(e){ prompt('Copy link:',url);} document.body.removeChild(ta); });
 });
 </script>
