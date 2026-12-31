@@ -340,10 +340,10 @@
   @media(max-width:480px){ .totstrip{grid-template-columns:repeat(2,minmax(0,1fr));} #map-container{height:483px;min-height:483px;} .wrap{padding:14px 10px 50px;} }
 
   /* ---- timeline of published nowcasts: stacked seats chart along the bottom of the map ---- */
-  .panel.tl{padding:12px 14px 10px; min-width:0;}
+  .panel.tl{padding:10px 14px 8px; min-width:0;}
   .r2grid .tl{grid-column:1 / -1; grid-row:3;} body:not(.custom) .r2grid .mapcredit{grid-row:4;}
   body.custom .tl{display:none !important;}
-  .tl-top{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .tl-top{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
   .tl-date{font-size:1.05rem; font-weight:900; letter-spacing:-.02em; margin-right:auto; line-height:1.25;}
   .tl-date small{display:block; font-size:.72rem; font-weight:600; color:var(--muted); letter-spacing:0;}
   .tl .btn{flex:none; min-width:0; padding:7px 12px; font-size:.78rem;} .tl .btn:disabled{opacity:.4; cursor:default;}
@@ -588,7 +588,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // HI = index of the past nowcast on screen, or -1 for the live page. LIVE keeps the live seat results meanwhile.
   // The chart is 100% stacked seats (no Sinn Fein, who don't sit), so the dashed line is 326 of the seats shown.
   var TL_STACK=['LAB','GRN','SDLP','PLC','SNP','LDM','ALL','WPB','MIN','IND','SPKR','UUP','CON','DUP','TUV','RFM','RES'],
-      TL_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], TL_PX=2.1, TL_H=170;   // px per day, plot height
+      TL_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], TL_PX=1.4, TL_H=130;   // px per day (1 on phones), plot height
   function tlDay(d){ return Math.round(Date.parse(d+'T00:00:00Z')/864e5); }
   function tlFmt(d){ var a=d.split('-'); return (+a[2])+' '+TL_MON[a[1]-1]+' '+a[0]; }
   function histNI(e){ var row=HIST.ni[e.n]; return HIST.nicodes.map(function(c,k){ return [c,row[k]]; }); }
@@ -645,7 +645,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var d=HIST.snaps[i].d, x=TLX.x(tlDay(d)), w=74, tx=Math.max(2,Math.min(TLX.W-w-2,x-w/2)); g.style.display='';
     g.innerHTML='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+TL_H+'" stroke="#fff" stroke-width="1.5"/><rect x="'+tx+'" y="6" width="'+w+'" height="18" rx="4" fill="#15171a"/><text x="'+(tx+w/2)+'" y="19" text-anchor="middle" style="fill:#fff">'+tlFmt(d)+'</text>'; }
   function tlDraw(){ if(!HIST||mode==='custom') return; var pl=$('tl-plot'), cw=pl.clientWidth; if(!cw) return; var S=HIST.snaps, d0=tlDay(S[0].d), d1=tlDay(S[S.length-1].d);   // published nowcasts only: the live projection is not plotted
-    var first=!TLX, W=Math.max(cw,Math.round((d1-d0)*TL_PX)), H=cw<520?140:170, pad=6; TL_H=H;
+    var first=!TLX, W=Math.max(cw,Math.round((d1-d0)*(cw<520?1:TL_PX))), H=cw<520?110:130, pad=6; TL_H=H;
     var X=function(d){ return pad+(W-2*pad)*(d-d0)/(d1-d0); }; TLX={W:W, x:X, inv:function(px){ return d0+(d1-d0)*(px-pad)/(W-2*pad); }};
     var T=S.map(function(e,i){ return [tlDay(e.d),histTotals(i)]; }).concat((HIST.extra||[]).map(function(e){ return [tlDay(e.d),e.t]; })); T.sort(function(a,b){ return a[0]-b[0]; });
     var tot=T.map(function(q){ var n=0; TL_STACK.forEach(function(p){ n+=q[1][p]||0; }); return n; }), base=T.map(function(){ return 0; }), xs=T.map(function(q){ return X(q[0]); }), h='';
