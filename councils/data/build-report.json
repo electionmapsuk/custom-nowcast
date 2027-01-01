@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T14:44:40+00:00",
- "year": 2026,
- "csvRows": 19273,
+ "generated": "2027-01-01T15:09:54+00:00",
+ "year": 2027,
+ "csvRows": 0,
  "councilsParsed": 384,
  "councilsOnMap": 372,
  "councilsWithSplitDetail": 365,
@@ -1177,9 +1177,7 @@
    "ownColourCandidate": false
   }
  ],
- "warnings": [
-  "1951 councillor rows had a party code missing from the register; fell back to name matching"
- ],
- "warningCount": 1,
+ "warnings": [],
+ "warningCount": 0,
  "problems": []
 }
